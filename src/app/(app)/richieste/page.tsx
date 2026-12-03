@@ -4,7 +4,13 @@ import { requireUser } from "@/lib/auth/session";
 import { startOfDay } from "@/lib/calendar-utils";
 import { getLeaveBalance } from "@/lib/leave-balance";
 import { getRecoveryCreditsForUsers, toOpenRecoveryCredits, type RecoveryCreditView } from "@/lib/recovery-credits";
-import { MISSING_BALANCE_TEXT, formatAmount, formatToRecover, hourBalanceDetail } from "@/lib/leave-format";
+import {
+  MISSING_BALANCE_TEXT,
+  formatAmount,
+  formatHoursAndDays,
+  formatToRecover,
+  hourBalanceDetail,
+} from "@/lib/leave-format";
 import { formatWhen } from "@/lib/leave-format";
 import { NewLeaveRequestDialog } from "@/components/NewLeaveRequestDialog";
 import { SegmentedLinkTabs } from "@/components/SegmentedLinkTabs";
@@ -18,6 +24,7 @@ import { isAdminRole, SENSITIVE_LEAVE_TYPES } from "@/lib/constants";
 import { peopleInScope } from "@/lib/permissions";
 import { maskLeaveForViewer } from "@/lib/leave-privacy";
 import { AllPendingView, TeamRequestsView, type TeamParams } from "@/components/richieste/TeamRequestsViews";
+import { LeaveTypesLegend } from "@/components/richieste/LeaveTypesLegend";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Richieste" };
@@ -116,6 +123,8 @@ export default async function RichiestePage({
           <ScopedPendingView user={user} scope={approveScope} />
         ))}
       {vista === "team" && <TeamRequestsView params={params} canDelete={user.role === "super_admin"} viewerId={user.id} />}
+
+      <LeaveTypesLegend employmentType={user.employmentType as EmploymentType} />
     </div>
   );
 }
@@ -221,13 +230,13 @@ async function MyRequestsView({
             <BalanceCard
               label="Ferie rimanenti"
               negative={(balance.ferie?.remaining ?? 0) < 0}
-              value={balance.ferie ? `${formatAmount(balance.ferie.remaining)} ore` : "—"}
+              value={balance.ferie ? formatHoursAndDays(balance.ferie.remaining, balance.dailyHours) : "—"}
               detail={balance.ferie ? hourBalanceDetail(balance.ferie, balance.dailyHours) : MISSING_BALANCE_TEXT}
             />
             <BalanceCard
               label="Permessi ROL rimanenti"
               negative={(balance.permesso?.remaining ?? 0) < 0}
-              value={balance.permesso ? `${formatAmount(balance.permesso.remaining)} ore` : "—"}
+              value={balance.permesso ? formatHoursAndDays(balance.permesso.remaining, balance.dailyHours) : "—"}
               detail={balance.permesso ? hourBalanceDetail(balance.permesso, balance.dailyHours) : MISSING_BALANCE_TEXT}
             />
             <BalanceCard
@@ -254,12 +263,17 @@ async function MyRequestsView({
           <CardHeader>
             <CardTitle>Come nella busta paga</CardTitle>
             <CardDescription>
-              Ore, partendo dall&apos;ultima busta inserita. Un giorno di ferie vale{" "}
+              Ore (e giorni), partendo dall&apos;ultima busta inserita. Un giorno vale{" "}
               {formatAmount(balance.dailyHours)} ore.
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <PayslipComparison startMonth={balance.startMonth} ferie={balance.ferie} permesso={balance.permesso} />
+            <PayslipComparison
+              startMonth={balance.startMonth}
+              ferie={balance.ferie}
+              permesso={balance.permesso}
+              dailyHours={balance.dailyHours}
+            />
           </CardContent>
         </Card>
       )}

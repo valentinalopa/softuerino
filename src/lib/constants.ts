@@ -90,8 +90,8 @@ export const LEAVE_TYPES = [
 export type LeaveType = (typeof LEAVE_TYPES)[number];
 
 // Tipi richiedibili per tipo di rapporto. "recupero" (riposo compensativo per
-// lavoro in più, es. una trasferta) vale per tutti; "assenza_extra" (giorno
-// fuori monte di una partita IVA, senza lavoro da compensare) solo per le
+// lavoro in più, es. una trasferta) vale per tutti; "assenza_extra" (assenza non retribuita:
+// giorno fuori monte di una partita IVA, senza lavoro da compensare) solo per le
 // partite IVA. Nessuno dei due consuma il monte annuale. "chiusura" non si
 // richiede: nasce da una chiusura aziendale inserita da un admin.
 // "permesso_104" (legge 104) solo per i dipendenti: non scala ferie né ROL.
@@ -139,7 +139,7 @@ export const NOTE_REQUIRED_LEAVE_TYPES: readonly LeaveType[] = ["recupero"];
 export const LEAVE_TYPE_HINTS: Partial<Record<LeaveType, string>> = {
   recupero:
     "Compensa ore lavorate in più, prima (es. una trasferta) o dopo (manchi e recuperi): non scala dal monte annuale.",
-  assenza_extra: "Giorno fuori monte, senza lavoro da compensare: non scala dal monte annuale.",
+  assenza_extra: "Giorno in più oltre il monte, senza lavoro da compensare: non scala dal monte annuale.",
   permesso_104: "Permesso della legge 104: non scala ferie né ROL. Lo vedono solo gli admin.",
 };
 
@@ -149,7 +149,7 @@ export const LEAVE_TYPE_LABELS: Record<LeaveType, string> = {
   recupero: "Recupero",
   malattia: "Malattia",
   assenza: "Assenza",
-  assenza_extra: "Assenza extra",
+  assenza_extra: "Assenza non retribuita",
   permesso_104: "Permesso 104",
   chiusura: "Chiusura aziendale",
 };

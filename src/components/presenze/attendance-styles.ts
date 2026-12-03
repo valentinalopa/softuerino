@@ -46,7 +46,7 @@ export const LEAVE_STYLES = {
   // Assenza di una partita IVA fuori dal monte.
   assenza_extra: {
     chip: TONE_CHIP.neutral,
-    title: "Assenza extra",
+    title: "Assenza non retribuita",
     icon: CalendarMinus,
   },
   // Legge 104: dato sanitario, visibile solo agli admin (leave-privacy.ts).

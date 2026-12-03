@@ -1,5 +1,5 @@
 import type { BalanceKind } from "@/lib/constants";
-import { formatAmount } from "@/lib/leave-format";
+import { formatAmount, hoursAsDays } from "@/lib/leave-format";
 import type { BalanceFigures } from "@/lib/leave-balance";
 import { cn } from "@/lib/utils";
 
@@ -77,6 +77,11 @@ function BalanceMeter({ kind, figures }: { kind: BalanceKind; figures: BalanceFi
           / {formatAmount(reference)} {unit}
         </span>
       </span>
+      {figures.dailyHours !== undefined && (
+        <span className={cn("block text-xs font-medium", negative ? "text-destructive" : "text-muted-foreground")}>
+          {formatAmount(hoursAsDays(remaining, figures.dailyHours))} gg
+        </span>
+      )}
       <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
         <div
           className={cn("h-full rounded-full", negative ? "bg-destructive" : "bg-primary")}

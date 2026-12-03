@@ -6,6 +6,7 @@ import { describe, it } from "node:test";
 import { employeeBalance, hourUsage, tallyLeave } from "../src/lib/leave-balance";
 import { accrualFrom, availableAt, chargeAmount, chargeFor, chargeKind, monthsEnded } from "../src/lib/leave-accrual";
 import { countedLeaveDays, isHoliday, slotsClash } from "../src/lib/leave-days";
+import { formatHoursAndDays, hoursAsDays } from "../src/lib/leave-format";
 
 const d = (y: number, m: number, day: number) => new Date(y, m - 1, day);
 
@@ -286,5 +287,14 @@ describe("avvisi a chi approva", () => {
     assert.equal(chargeKind(charges, "permesso"), "permesso");
     assert.equal(chargeKind(charges, "chiusura"), "ferie");
     assert.equal(chargeKind(charges, "malattia"), null);
+  });
+});
+
+describe("ore e giorni", () => {
+  it("un saldo in ore si legge anche in giorni della persona", () => {
+    assert.equal(hoursAsDays(29.64, 4), 7.4);
+    assert.equal(hoursAsDays(-11.79, 4), -2.9);
+    assert.equal(hoursAsDays(8, 0), 0);
+    assert.equal(formatHoursAndDays(21.64, 4), "21,64 h · 5,4 gg");
   });
 });

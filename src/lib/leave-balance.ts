@@ -423,6 +423,8 @@ export type BalanceFigures = {
   referenceNote?: string;
   planned?: number;
   missing?: boolean;
+  // Saldo in ore: ore di una giornata, per mostrarlo anche in giorni.
+  dailyHours?: number;
 };
 
 function hourFigures(balance: HourBalance | null, dailyHours: number, label: string): BalanceFigures {
@@ -433,6 +435,7 @@ function hourFigures(balance: HourBalance | null, dailyHours: number, label: str
     reference: balance.perYear,
     referenceNote: `${formatAmount(balance.perMonth)} h al mese${label === "ferie" ? ` · ${formatAmount(dailyHours)} h al giorno` : ""}`,
     planned: balance.planned,
+    dailyHours,
   };
 }
 
@@ -451,8 +454,8 @@ export function balanceFigures(balance: LeaveBalance): Partial<Record<BalanceKin
       };
 }
 
-// Fuori monte nell'anno (recuperi goduti, malattia, permessi 104, assenze
-// extra): solo informativi, non scalano i saldi.
+// Fuori monte nell'anno (recuperi goduti, malattia, permessi 104, assenze non
+// retribuite): solo informativi, non scalano i saldi.
 // `sensitive`: dati sanitari, da non mostrare a chi non è admin.
 export type OutsideAllowanceItem = { label: string; value: number; unit: string; sensitive?: boolean };
 
@@ -462,7 +465,7 @@ export function outsideAllowance(balance: LeaveBalance): OutsideAllowanceItem[] 
     { label: "Recuperi goduti (ore)", value: balance.recuperoHours, unit: "h" },
   ];
   return balance.kind === "assenze"
-    ? [...common, { label: "Assenze extra", value: balance.assenzaExtraDays, unit: "gg" }]
+    ? [...common, { label: "Assenze non retribuite", value: balance.assenzaExtraDays, unit: "gg" }]
     : [
         ...common,
         { label: "Malattia", value: balance.malattiaDaysRegistered, unit: "gg", sensitive: true },
