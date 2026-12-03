@@ -177,7 +177,7 @@ async function MonthlySummaryView({ month }: { month?: string }) {
                 <TableHead>Malattia</TableHead>
                 <TableHead>Recuperi</TableHead>
                 <TableHead>Permessi 104</TableHead>
-                <TableHead>Assenze extra</TableHead>
+                <TableHead>Assenze non retribuite</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

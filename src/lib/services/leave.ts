@@ -215,7 +215,7 @@ export async function parseLeaveInput(
   const note = str(input.note).trim() || null;
 
   // Dipendenti: ferie/permesso/recupero/permesso 104/malattia. Partite IVA:
-  // assenza (monte unico), recupero e assenza extra (fuori monte).
+  // assenza (monte unico), recupero e assenza non retribuita (fuori monte).
   if (!leaveTypesFor(target.employmentType).includes(type as LeaveType)) {
     throw new ValidationError("Tipo di richiesta non valido");
   }

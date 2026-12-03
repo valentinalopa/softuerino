@@ -11,7 +11,14 @@ import { buildAttendanceMap, dateKey, lookupAttendance } from "@/lib/attendance-
 import { isWorkingDay } from "@/lib/leave-days";
 import { cn } from "@/lib/utils";
 import { TONE_TEXT } from "@/lib/tones";
-import { MISSING_BALANCE_TEXT, formatAmount, formatHourlySlot, formatWhen, hourBalanceDetail } from "@/lib/leave-format";
+import {
+  MISSING_BALANCE_TEXT,
+  formatAmount,
+  formatHourlySlot,
+  formatWhen,
+  hourBalanceDetail,
+  hoursAsDays,
+} from "@/lib/leave-format";
 import { eventTypeStyle } from "@/components/calendar/types";
 import { LEAVE_TYPE_LABELS, EVENT_TYPE_LABELS, PARTITA_IVA_ASSENZE_DAYS_PER_YEAR, canDecideOwnLeave, isAdminRole, SENSITIVE_LEAVE_TYPES } from "@/lib/constants";
 import { Badge } from "@/components/ui/badge";
@@ -177,14 +184,16 @@ export default async function Home() {
         ) : (
           <>
             <StatCard
-              label="Ferie rimanenti (ore)"
+              label="Ferie rimanenti"
               value={balance.ferie?.remaining ?? null}
+              dailyHours={balance.dailyHours}
               sub={balance.ferie ? hourBalanceDetail(balance.ferie, balance.dailyHours) : MISSING_BALANCE_TEXT}
               href="/richieste"
             />
             <StatCard
-              label="Permessi ROL rimanenti (ore)"
+              label="Permessi ROL rimanenti"
               value={balance.permesso?.remaining ?? null}
+              dailyHours={balance.dailyHours}
               sub={balance.permesso ? hourBalanceDetail(balance.permesso, balance.dailyHours) : MISSING_BALANCE_TEXT}
               href="/richieste"
             />
@@ -307,12 +316,15 @@ function StatCard({
   value,
   sub,
   href,
+  dailyHours,
 }: {
   label: string;
   // null = saldo non ancora impostato.
   value: number | null;
   sub?: string;
   href: string;
+  // Saldo in ore: accanto si mostra anche in giorni.
+  dailyHours?: number;
 }) {
   const negative = value !== null && value < 0;
   return (
@@ -322,6 +334,12 @@ function StatCard({
           <p className="text-sm text-muted-foreground">{label}</p>
           <p className={`mt-1 text-3xl font-semibold ${negative ? "text-destructive" : ""}`}>
             {value === null ? "—" : formatAmount(value)}
+            {value !== null && dailyHours !== undefined && (
+              <span className="text-base font-medium text-muted-foreground">
+                {" "}
+                h · {formatAmount(hoursAsDays(value, dailyHours))} gg
+              </span>
+            )}
           </p>
           {sub && <p className="text-xs text-muted-foreground">{sub}</p>}
           {negative && <p className="text-xs font-medium text-destructive">In negativo</p>}

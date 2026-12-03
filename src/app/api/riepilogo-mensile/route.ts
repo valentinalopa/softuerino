@@ -34,7 +34,7 @@ export async function GET(request: NextRequest) {
       "Malattia (gg)",
       "Recuperi (gg)",
       "Recuperi (h)",
-      "Assenze extra (gg)",
+      "Assenze non retribuite (gg)",
       "Permessi 104 (gg)",
       "Permessi 104 (h)",
     ],

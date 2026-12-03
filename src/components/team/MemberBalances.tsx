@@ -72,12 +72,17 @@ export function MemberBalances({
             <CardHeader>
               <CardTitle>Come nella busta paga</CardTitle>
               <CardDescription>
-                Ore, partendo dall&apos;ultima busta inserita. Un giorno di ferie vale{" "}
+                Ore (e giorni), partendo dall&apos;ultima busta inserita. Un giorno vale{" "}
                 {formatAmount(hours.dailyHours)} ore.
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <PayslipComparison startMonth={hours.startMonth} ferie={hours.ferie} permesso={hours.permesso} />
+              <PayslipComparison
+                startMonth={hours.startMonth}
+                ferie={hours.ferie}
+                permesso={hours.permesso}
+                dailyHours={hours.dailyHours}
+              />
             </CardContent>
           </Card>
         )}

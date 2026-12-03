@@ -123,18 +123,27 @@ export function formatToRecover(
   return parts.join(" · ");
 }
 
-// Dettaglio di un saldo in ore sotto il residuo: l'equivalente in giorni e
-// quanto matura, più le ore già approvate nei giorni che devono venire.
+// Ore espresse in giorni di lavoro della persona (es. 29,64 h con 4 h al
+// giorno → 7,4 giorni), arrotondate al decimo.
+export function hoursAsDays(hours: number, dailyHours: number) {
+  return dailyHours > 0 ? Math.round((hours / dailyHours) * 10) / 10 : 0;
+}
+
+// "29,64 h · 7,4 gg": i saldi in ore si leggono sempre anche in giorni.
+export function formatHoursAndDays(hours: number, dailyHours: number) {
+  return `${formatAmount(hours)} h · ${formatAmount(hoursAsDays(hours, dailyHours))} gg`;
+}
+
+// Dettaglio di un saldo in ore sotto il residuo: quanto matura e le ore già
+// approvate nei giorni che devono venire (anche in giorni).
 export function hourBalanceDetail(
   balance: { remaining: number; perMonth: number; planned: number },
   dailyHours: number
 ) {
-  const days = dailyHours > 0 ? Math.round((balance.remaining / dailyHours) * 10) / 10 : null;
-  const parts = [
-    ...(days !== null ? [`≈ ${formatAmount(days)} ${Math.abs(days) === 1 ? "giorno" : "giorni"}`] : []),
-    `+${formatAmount(balance.perMonth)} h a fine mese`,
-  ];
-  if (balance.planned > 0) parts.push(`${formatAmount(balance.planned)} h già approvate più avanti`);
+  const parts = [`+${formatAmount(balance.perMonth)} h a fine mese`];
+  if (balance.planned > 0) {
+    parts.push(`${formatHoursAndDays(balance.planned, dailyHours)} già approvate più avanti`);
+  }
   return parts.join(" · ");
 }
 

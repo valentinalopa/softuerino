@@ -17,7 +17,7 @@ import {
 import type { OpenRecoveryCredit } from "@/lib/recovery-credits";
 import { availableAt, chargeAmount, chargeFor, type LeaveCharges } from "@/lib/leave-accrual";
 import { countedLeaveDays, isWorkingDay } from "@/lib/leave-days";
-import { formatAmount, hoursBetween } from "@/lib/leave-format";
+import { formatAmount, formatHoursAndDays, hoursAsDays, hoursBetween } from "@/lib/leave-format";
 import { SegmentedButtonTabs } from "@/components/SegmentedLinkTabs";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -81,7 +81,7 @@ export function NewLeaveRequestDialog({
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   // Dipendenti: ferie/permesso/recupero/malattia. Partite IVA: assenza
-  // (scala il monte unico), recupero e assenza extra (fuori monte). La
+  // (scala il monte unico), recupero e assenza non retribuita (fuori monte). La
   // malattia non passa dall'approvazione: non si modifica da qui.
   const types = leaveTypesFor(employmentType).filter((t) => !editing || t !== "malattia");
   const initialType = (editing && types.includes(editing.type as LeaveType) ? editing.type : types[0]) as LeaveType;
@@ -126,6 +126,8 @@ export function NewLeaveRequestDialog({
     info && lastDay && requested > 0
       ? Math.round((availableAt(info, lastDay) - requested) * 100) / 100
       : null;
+  // Ore di una giornata, per mostrare i saldi in ore anche in giorni.
+  const hoursPerDay = info?.unit === "h" ? (info.perDay ?? info.maxPerDay) : null;
   // Un permesso più lungo di una giornata scala comunque una giornata.
   const overDailyCap =
     info?.maxPerDay != null && slotHours !== null && slotHours > info.maxPerDay ? info.maxPerDay : null;
@@ -340,8 +342,11 @@ export function NewLeaveRequestDialog({
                   {info.dayHours !== null && isHourly && slotHours !== null
                     ? ` (${formatAmount(Math.min(slotHours, info.dayHours))} h su ${formatAmount(info.dayHours)} h di una giornata)`
                     : ""}
+                  {info.unit === "h" && hoursPerDay && isHourly
+                    ? ` (${formatAmount(hoursAsDays(requested, hoursPerDay))} gg)`
+                    : ""}
                   {after !== null && after >= 0
-                    ? `: ne restano ${formatAmount(after)}.`
+                    ? `: ne restano ${info.unit === "h" && hoursPerDay ? formatHoursAndDays(after, hoursPerDay) : formatAmount(after)}.`
                     : "."}
                 </span>
               </p>
@@ -357,8 +362,11 @@ export function NewLeaveRequestDialog({
             {after !== null && after < 0 && (
               <p className="flex items-start gap-1.5 text-sm text-destructive">
                 <TriangleAlert className="mt-0.5 size-4 shrink-0" />
-                Con questa richiesta il saldo va in negativo: {formatAmount(after)}{" "}
-                {info?.unit === "h" ? "h" : "gg"}. Puoi comunque inviarla.
+                Con questa richiesta il saldo va in negativo:{" "}
+                {info?.unit === "h" && hoursPerDay
+                  ? formatHoursAndDays(after, hoursPerDay)
+                  : `${formatAmount(after)} ${info?.unit === "h" ? "h" : "gg"}`}
+                . Puoi comunque inviarla.
               </p>
             )}
 
