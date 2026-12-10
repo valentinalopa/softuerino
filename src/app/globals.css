@@ -309,11 +309,11 @@
   --neutral-soft: #e2e8f0; /* neutral-200 */
   --neutral-soft-foreground: #1e293a; /* neutral-800 */
 
-  --ds-shadow-xs: 0 1px 2px rgba(17, 24, 38, 0.04);
-  --ds-shadow-sm: 0 2px 8px rgba(17, 24, 38, 0.06);
-  --ds-shadow-md: 0 8px 24px rgba(17, 24, 38, 0.07);
-  --ds-shadow-lg: 0 16px 48px rgba(17, 24, 38, 0.1);
-  --ds-shadow-accent: 0 8px 24px rgba(109, 106, 239, 0.2);
+  --ds-shadow-xs: 0 0 #0000;
+  --ds-shadow-sm: 0 0 #0000;
+  --ds-shadow-md: 0 0 #0000;
+  --ds-shadow-lg: 0 0 #0000;
+  --ds-shadow-accent: 0 0 #0000;
 }
 
 /* Il DS non definisce un tema scuro: questo è derivato dalle stesse scale
@@ -391,11 +391,11 @@
   --neutral-soft: #1e293a; /* neutral-800 */
   --neutral-soft-foreground: #cbd5e0; /* neutral-300 */
 
-  --ds-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.2);
-  --ds-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
-  --ds-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.3);
-  --ds-shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.4);
-  --ds-shadow-accent: 0 8px 24px rgba(109, 106, 239, 0.25);
+  --ds-shadow-xs: 0 0 #0000;
+  --ds-shadow-sm: 0 0 #0000;
+  --ds-shadow-md: 0 0 #0000;
+  --ds-shadow-lg: 0 0 #0000;
+  --ds-shadow-accent: 0 0 #0000;
 }
 
 @layer base {
@@ -417,14 +417,13 @@
   }
 }
 
-/* Superficie standard (card, calendari, liste in riquadro): stesso bordino,
-   raggio e ombra ovunque. Card la usa già; per i riquadri costruiti a mano
+/* Superficie standard (card, calendari, liste in riquadro): stesso bordino
+   e raggio ovunque, senza ombra. Card la usa già; per i riquadri costruiti a mano
    basta la classe `surface`. */
 @utility surface {
   border-radius: var(--radius-xl);
   border: 1px solid var(--surface-border);
   background-color: var(--card);
-  box-shadow: var(--ds-shadow-sm);
 }
 
 /* Griglia dei calendari a mese (eventi, presenze): sabato e domenica più

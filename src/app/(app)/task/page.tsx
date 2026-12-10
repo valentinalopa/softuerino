@@ -80,39 +80,41 @@ export default async function TaskPage({
         <NewTaskDialog users={users} clients={clients} />
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
-        <SegmentedLinkTabs
-          items={[
-            { key: "attivi", label: "Attivi", href: viewHref("attivi"), active: view === "attivi" },
-            {
-              key: "completati",
-              label: "Completati",
-              href: viewHref("completati"),
-              active: view === "completati",
-            },
-            ...(canArchive
-              ? [{ key: "archivio", label: "Archivio", href: viewHref("archivio"), active: view === "archivio" }]
-              : []),
-          ]}
-        />
-        <TaskFilters
-          users={users}
-          clients={clients}
-          currentUserId={currentUser.id}
-          mineByDefault={mineByDefault}
-        />
-      </div>
-
-      {view === "archivio" && (
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-muted-foreground">
-            Task completati da più di 30 giorni. Vengono eliminati un anno dopo il completamento.
-          </p>
-          {currentUser.role === "super_admin" && <EmptyArchiveButton />}
-        </div>
-      )}
-
       <TasksTable
+        toolbar={
+          <>
+            <SegmentedLinkTabs
+              items={[
+                { key: "attivi", label: "Attivi", href: viewHref("attivi"), active: view === "attivi" },
+                {
+                  key: "completati",
+                  label: "Completati",
+                  href: viewHref("completati"),
+                  active: view === "completati",
+                },
+                ...(canArchive
+                  ? [{ key: "archivio", label: "Archivio", href: viewHref("archivio"), active: view === "archivio" }]
+                  : []),
+              ]}
+            />
+            <TaskFilters
+              users={users}
+              clients={clients}
+              currentUserId={currentUser.id}
+              mineByDefault={mineByDefault}
+            />
+          </>
+        }
+        notice={
+          view === "archivio" && (
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-muted-foreground">
+                Task completati da più di 30 giorni. Vengono eliminati un anno dopo il completamento.
+              </p>
+              {currentUser.role === "super_admin" && <EmptyArchiveButton />}
+            </div>
+          )
+        }
         tasks={tasks}
         users={users}
         clients={clients}
