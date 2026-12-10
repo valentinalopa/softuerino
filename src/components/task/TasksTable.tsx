@@ -107,12 +107,18 @@ export function TasksTable({
   users,
   clients,
   emptyMessage = "Nessun task ancora.",
+  toolbar,
+  notice,
 }: {
   tasks: TaskRow[];
   // Opzioni del pannello di modifica (stesse di "Nuovo task").
   users: { id: string; name: string }[];
   clients: { id: string; name: string }[];
   emptyMessage?: string;
+  // Viste e filtri della pagina: stanno sulla stessa riga della ricerca.
+  toolbar?: ReactNode;
+  // Testo sotto la riga dei filtri (es. la nota dell'archivio).
+  notice?: ReactNode;
 }) {
   // Si tiene l'id, non il task: dopo un salvataggio la tabella si aggiorna.
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -142,8 +148,10 @@ export function TasksTable({
 
   return (
     <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-3">
+      {toolbar}
       {tasks.length > 0 && (
-        <InputGroup className="h-10 md:max-w-sm">
+        <InputGroup className="h-10 w-full sm:w-72">
           <InputGroupAddon>
             <SearchIcon />
           </InputGroupAddon>
@@ -167,6 +175,8 @@ export function TasksTable({
           )}
         </InputGroup>
       )}
+      </div>
+      {notice}
       {/* La ricerca sta fuori dalla card: dentro, la card toglie i margini
           laterali quando contiene la tabella e il campo finiva sul bordo. */}
       <Card>
