@@ -151,7 +151,7 @@ export function TasksTable({
       <div className="flex flex-wrap items-center gap-3">
       {toolbar}
       {tasks.length > 0 && (
-        <InputGroup className="h-10 w-full sm:w-72">
+        <InputGroup className="h-10 w-full sm:w-auto sm:min-w-64 sm:flex-1">
           <InputGroupAddon>
             <SearchIcon />
           </InputGroupAddon>
