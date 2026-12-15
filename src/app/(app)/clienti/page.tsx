@@ -10,6 +10,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { ActiveBadge } from "@/components/ActiveBadge";
 import { ClientCategoryBadges } from "@/components/clienti/ClientCategoryBadges";
 import { ClientRowActions } from "@/components/clienti/ClientRowActions";
+import { ClientContactsList, type ClientContact } from "@/components/clienti/ClientContactsFields";
 import type { ClientStructureOptions } from "@/components/clienti/ClientStructureFields";
 import { MobileList, MobileListItem } from "@/components/MobileList";
 import { NewClientDialog } from "@/components/clienti/NewClientDialog";
@@ -33,7 +34,7 @@ export default async function ClientiPage({ searchParams }: { searchParams: Prom
   const isAdmin = isAdminRole(user.role);
   if (!isAdmin && !(await can(user, "clienti"))) redirect("/");
 
-  const [rawClients, people] = await Promise.all([
+  const [rawClients, people, contactRows] = await Promise.all([
     prisma.client.findMany({
       include: {
         parent: { select: { name: true } },
@@ -44,7 +45,21 @@ export default async function ClientiPage({ searchParams }: { searchParams: Prom
     isAdmin
       ? prisma.user.findMany({ where: { active: true }, select: { id: true, name: true } })
       : Promise.resolve([]),
+    // Contatti: letti solo per gli admin, così non arrivano mai agli altri.
+    isAdmin
+      ? prisma.clientContact.findMany({
+          orderBy: { position: "asc" },
+          select: { clientId: true, kind: true, value: true, label: true },
+        })
+      : Promise.resolve([]),
   ]);
+  const contactsByClient = new Map<string, ClientContact[]>();
+  for (const { clientId, kind, value, label } of contactRows) {
+    if (kind !== "email" && kind !== "phone") continue;
+    const list = contactsByClient.get(clientId) ?? [];
+    list.push({ kind, value, label });
+    contactsByClient.set(clientId, list);
+  }
   // Ricerca sul nome, anche del cliente padre: "colibri" trova le sue voci.
   const query = normalizeSearch((await searchParams).q ?? "");
   const clients = sortClientsByParent(rawClients)
@@ -52,6 +67,7 @@ export default async function ClientiPage({ searchParams }: { searchParams: Prom
     .map((client) => ({
     ...client,
     loggerUsers: client.loggers.map((l) => l.user).sort(byName),
+    contacts: contactsByClient.get(client.id) ?? [],
   }));
 
   // Opzioni dei form admin: un cliente può far parte solo di un cliente
@@ -74,6 +90,7 @@ export default async function ClientiPage({ searchParams }: { searchParams: Prom
           parentId: client.parentId,
           loggerIds: client.loggerUsers.map((u) => u.id),
           hasChildren: client._count.children > 0,
+          contacts: client.contacts,
         }}
         structure={structure}
       />
@@ -120,6 +137,7 @@ export default async function ClientiPage({ searchParams }: { searchParams: Prom
                   <ActiveBadge active={client.active} />
                   <ClientCategoryBadges categories={client.categories} />
                 </div>
+                {isAdmin && client.contacts.length > 0 && <ClientContactsList contacts={client.contacts} />}
               </MobileListItem>
             ))}
             {clients.length === 0 && (
@@ -132,6 +150,7 @@ export default async function ClientiPage({ searchParams }: { searchParams: Prom
                 <TableHead>Nome</TableHead>
                 <TableHead>Stato</TableHead>
                 <TableHead>Categorie</TableHead>
+                {isAdmin && <TableHead>Contatti</TableHead>}
                 <TableHead></TableHead>
               </TableRow>
             </TableHeader>
@@ -145,12 +164,17 @@ export default async function ClientiPage({ searchParams }: { searchParams: Prom
                   <TableCell>
                     <ClientCategoryBadges categories={client.categories} />
                   </TableCell>
+                  {isAdmin && (
+                    <TableCell className="max-w-72">
+                      <ClientContactsList contacts={client.contacts} />
+                    </TableCell>
+                  )}
                   <TableCell className="text-right">{rowActions(client)}</TableCell>
                 </TableRow>
               ))}
               {clients.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={4} className="text-center text-muted-foreground">
+                  <TableCell colSpan={isAdmin ? 5 : 4} className="text-center text-muted-foreground">
                     {query ? "Nessun cliente corrisponde alla ricerca." : "Nessun cliente ancora."}
                   </TableCell>
                 </TableRow>

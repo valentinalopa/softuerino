@@ -22,6 +22,7 @@ import * as leaveService from "@/lib/services/leave";
 import * as timeService from "@/lib/services/time";
 import * as tasksService from "@/lib/services/tasks";
 import * as clientsService from "@/lib/services/clients";
+import { parseClientContacts, replaceClientContacts } from "@/lib/client-contacts";
 import { ConflictError, NotFoundError, ValidationError } from "@/lib/services/errors";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { randomBytes } from "crypto";
@@ -912,9 +913,12 @@ export async function createClient(formData: FormData) {
   const user = await requireWritableUser();
   if (!user) return READ_ONLY_ERROR;
   const isAdmin = isAdminRole(user.role);
+  // Contatti: solo admin. Validati prima di creare il cliente.
+  const parsedContacts = isAdmin ? parseClientContacts(formData) : { contacts: [] };
+  if ("error" in parsedContacts) return parsedContacts;
 
   try {
-    await clientsService.createClient(
+    const client = await clientsService.createClient(
       { id: user.id, role: user.role },
       {
         name: formData.get("name"),
@@ -922,6 +926,7 @@ export async function createClient(formData: FormData) {
         ...(isAdmin ? { parentId: formData.get("parentId"), loggerIds: formData.getAll("loggerIds") } : {}),
       }
     );
+    if (parsedContacts.contacts.length > 0) await replaceClientContacts(client.id, parsedContacts.contacts);
   } catch (err) {
     return eventServiceError(err);
   }
@@ -948,6 +953,8 @@ export async function updateClient(clientId: string, formData: FormData) {
   }
   const structure = await parseClientStructure(formData, clientId);
   if ("error" in structure) return structure;
+  const parsedContacts = parseClientContacts(formData);
+  if ("error" in parsedContacts) return parsedContacts;
 
   try {
     await prisma.client.update({
@@ -963,6 +970,7 @@ export async function updateClient(clientId: string, formData: FormData) {
         },
       },
     });
+    await replaceClientContacts(clientId, parsedContacts.contacts);
   } catch (err) {
     if (isUniqueViolation(err)) {
       return { error: "Esiste già un cliente con questo nome" };

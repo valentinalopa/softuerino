@@ -266,6 +266,14 @@ export const CLIENT_CATEGORY_LABELS: Record<ClientCategory, string> = {
   produzione: "Produzione",
 };
 
+// Contatti dei clienti (solo admin).
+export const CLIENT_CONTACT_KINDS = ["email", "phone"] as const;
+export type ClientContactKind = (typeof CLIENT_CONTACT_KINDS)[number];
+export const CLIENT_CONTACT_KIND_LABELS: Record<ClientContactKind, string> = {
+  email: "Email",
+  phone: "Telefono",
+};
+
 // Le categorie viaggiano in DB come CSV (SQLite non ha array).
 export function parseClientCategories(csv: string): ClientCategory[] {
   return csv

@@ -20,6 +20,7 @@ import {
 import { submitKeepingValues } from "@/components/form/submit-keeping-values";
 import { unexpectedErrorMessage } from "@/lib/action-error";
 import { ClientStructureFields, type ClientStructureOptions } from "@/components/clienti/ClientStructureFields";
+import { ClientContactsFields } from "@/components/clienti/ClientContactsFields";
 import { toast } from "@/lib/toast";
 
 // `structure` solo per gli admin: chi ha il permesso "Aggiungere clienti"
@@ -81,11 +82,14 @@ export function NewClientDialog({ structure }: { structure?: ClientStructureOpti
               />
             </div>
             {structure && (
-              <ClientStructureFields
-                idPrefix="new-client"
-                options={structure}
-                resetKey={open ? "open" : "closed"}
-              />
+              <>
+                <ClientContactsFields key={open ? "open" : "closed"} idPrefix="new-client" />
+                <ClientStructureFields
+                  idPrefix="new-client"
+                  options={structure}
+                  resetKey={open ? "open" : "closed"}
+                />
+              </>
             )}
             {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           </SheetBody>

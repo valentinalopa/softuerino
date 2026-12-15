@@ -36,6 +36,7 @@ import {
 import { submitKeepingValues } from "@/components/form/submit-keeping-values";
 import { unexpectedErrorMessage } from "@/lib/action-error";
 import { ClientStructureFields, type ClientStructureOptions } from "@/components/clienti/ClientStructureFields";
+import { ClientContactsFields, type ClientContact } from "@/components/clienti/ClientContactsFields";
 import { toast } from "@/lib/toast";
 
 type ClientRow = {
@@ -46,6 +47,7 @@ type ClientRow = {
   parentId: string | null;
   loggerIds: string[];
   hasChildren: boolean;
+  contacts: ClientContact[];
 };
 
 export function ClientRowActions({
@@ -148,6 +150,11 @@ export function ClientRowActions({
                   }))}
                 />
               </div>
+              <ClientContactsFields
+                key={editOpen ? "open" : "closed"}
+                idPrefix={`client-${client.id}`}
+                defaultContacts={client.contacts}
+              />
               <ClientStructureFields
                 idPrefix={`client-${client.id}`}
                 options={{
