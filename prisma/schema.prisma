@@ -310,8 +310,25 @@ model Client {
   tasks       Task[]
   // Chi può loggarci le ore: nessuno = tutti (gli admin correggono sempre).
   loggers     ClientLogger[]
+  // Contatti (email, telefoni): visibili e modificabili solo dagli admin.
+  contacts    ClientContact[]
 
   @@index([parentId])
+}
+
+// Contatto di un cliente. Tabella a parte, così le query sui clienti usate da
+// tutti (ore, task, app iPhone) non li espongono per sbaglio.
+model ClientContact {
+  id       String @id @default(cuid())
+  clientId String
+  kind     String // email | phone
+  value    String
+  label    String @default("") // es. "Amministrazione", "Mario Rossi"
+  position Int    @default(0)
+
+  client Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@index([clientId])
 }
 
 // Persone che possono loggare ore su un cliente riservato
