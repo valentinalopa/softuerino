@@ -13,7 +13,10 @@ import {
 import { loadClientHoursEntries } from "@/lib/client-hours";
 import { ClientBreakdownTable } from "@/components/panoramica/ClientBreakdownTable";
 import { buttonVariants } from "@/components/ui/button";
-import { monthQuery } from "@/lib/attendance-utils";
+import { dateKey, monthQuery } from "@/lib/attendance-utils";
+import { sortClientsByParent } from "@/lib/clients";
+import { byName } from "@/lib/utils";
+import { PersonClientHoursExport } from "@/components/panoramica/PersonClientHoursExport";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { HoursByClientChart } from "@/components/panoramica/HoursByClientChart";
 import { ClientDistributionChart } from "@/components/panoramica/ClientDistributionChart";
@@ -34,13 +37,24 @@ export default async function ReportPage() {
   const yearStart = new Date(now.getFullYear(), 0, 1);
   const yearEnd = new Date(now.getFullYear(), 11, 31, 23, 59, 59, 999);
 
-  const [timeEntries, leaveRequests] = await Promise.all([
+  const [timeEntries, leaveRequests, exportPeople, exportClients] = await Promise.all([
     loadClientHoursEntries(windowStart),
     prisma.leaveRequest.findMany({
       where: { startDate: { lte: yearEnd }, endDate: { gte: yearStart } },
       include: { user: { select: { employmentType: true } } },
     }),
+    // Per l'export "ore di una persona su un cliente": anche chi non è più
+    // attivo, le sue ore restano.
+    prisma.user.findMany({ select: { id: true, name: true, active: true } }),
+    prisma.client.findMany({ select: { id: true, name: true, parentId: true, parent: { select: { name: true } } } }),
   ]);
+  const exportClientOptions = sortClientsByParent(exportClients).map((c) => ({
+    id: c.id,
+    name: c.name,
+    isChild: Boolean(c.parentId),
+  }));
+  // Attivi prima, poi gli ex.
+  const exportPeopleOptions = exportPeople.sort((a, b) => Number(b.active) - Number(a.active) || byName(a, b));
 
   // Nei grafici le voci (es. "Organizzazione IT") contano nel loro cliente;
   // la tabella sotto mostra la ripartizione.
@@ -113,6 +127,14 @@ export default async function ReportPage() {
                     </span>
                   </span>
                 </a>
+              </li>
+              <li>
+                <PersonClientHoursExport
+                  people={exportPeopleOptions}
+                  clients={exportClientOptions}
+                  defaultFrom={dateKey(yearStart)}
+                  defaultTo={dateKey(now)}
+                />
               </li>
               <li>
                 <a href={`/api/riepilogo-mensile?month=${monthQuery(now)}`} className="group flex items-center gap-3 py-3">
