@@ -12,14 +12,14 @@ import { CertificateCard } from "@/components/utilita/vpn/CertificateCard";
 import { SsoPanel } from "@/components/utilita/vpn/SsoPanel";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Security" };
+export const metadata: Metadata = { title: "Sicurezza" };
 
 const TABS = ["vpn", "sso", "cert"] as const;
 type Tab = (typeof TABS)[number];
 
 const TAB_LABELS: Record<Tab, string> = { vpn: "VPN", sso: "SSO", cert: "CERT" };
 
-// Utilità → Security: per tutti, in tre tab (?tab=vpn|sso|cert, default vpn).
+// Utilità → Sicurezza: per tutti, in tre tab (?tab=vpn|sso|cert, default vpn).
 // VPN: le sezioni (una per VPN, es. una sede) le gestiscono i super admin; sotto,
 // la guida per collegarsi con OpenVPN Connect.
 export default async function SecurityPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
@@ -32,7 +32,7 @@ export default async function SecurityPage({ searchParams }: { searchParams: Pro
     <div className="space-y-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <h1>Security</h1>
+          <h1>Sicurezza</h1>
           <p className="text-sm text-muted-foreground">VPN, account SSO e certificato aziendale.</p>
         </div>
         {tab === "vpn" && canManage && <VpnSectionDialog />}
@@ -140,15 +140,18 @@ async function VpnTab({ canManage }: { canManage: boolean }) {
         </div>
       )}
 
-      {/* Margini interni ridotti su mobile: le 4 schede dei dispositivi stanno su una riga. */}
-      <Card className="[--card-spacing:--spacing(4)] sm:[--card-spacing:--spacing(6)]">
-        <CardHeader>
-          <CardTitle>Come collegarsi</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <VpnGuide />
-        </CardContent>
-      </Card>
+      {/* Margini interni ridotti su mobile: le 4 schede dei dispositivi stanno su una riga.
+          Senza VPN configurate la guida non serve. */}
+      {sections.length > 0 && (
+        <Card className="[--card-spacing:--spacing(4)] sm:[--card-spacing:--spacing(6)]">
+          <CardHeader>
+            <CardTitle>Come collegarsi</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <VpnGuide />
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

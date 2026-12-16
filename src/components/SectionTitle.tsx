@@ -26,7 +26,7 @@ export function SectionTitle({
       {action && (
         <Link
           href={action.href}
-          className="flex shrink-0 items-center gap-0.5 text-sm text-muted-foreground transition-colors duration-ds hover:text-foreground"
+          className="-my-1.5 flex shrink-0 items-center gap-0.5 py-1.5 text-sm text-muted-foreground transition-colors duration-ds hover:text-foreground"
         >
           {action.label}
           <ChevronRight className="size-3.5" aria-hidden />

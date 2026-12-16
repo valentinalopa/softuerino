@@ -172,7 +172,7 @@ export default async function Home() {
                 />
               ))}
               <li className="pt-2.5">
-                <Link href="/richieste?vista=da-approvare" className="text-sm font-medium text-primary-soft-foreground hover:underline">
+                <Link href="/richieste?vista=da-approvare" className="-my-1.5 inline-block py-1.5 text-sm font-medium text-primary-soft-foreground hover:underline">
                   {toApproveCount > PENDING_PREVIEW ? `Vedi tutte (${toApproveCount})` : "Vai a Da approvare"}
                 </Link>
               </li>

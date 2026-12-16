@@ -2,7 +2,7 @@ import { requireUser } from "@/lib/auth/session";
 import { managedDepartmentNames } from "@/lib/departments";
 import { UserLevelBadges } from "@/components/team/UserLevel";
 import { ROLE_LABELS, EMPLOYMENT_TYPE_LABELS, type Role, type EmploymentType } from "@/lib/constants";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { SectionTitle } from "@/components/SectionTitle";
 import { ProfileForm } from "@/components/profilo/ProfileForm";
 import { PasswordForm } from "@/components/profilo/PasswordForm";
 import { isOidcConfigured, isSsoManaged } from "@/lib/auth/oidc";
@@ -28,53 +28,45 @@ export default async function ProfiloPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Informazioni personali</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ProfileForm user={{ name: user.name, email: user.email }} ssoManaged={isSsoManaged(user)} />
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Password</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {localPassword ? (
-              <PasswordForm />
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                Accedi con l&apos;account aziendale: la password si cambia su Keycloak.
-              </p>
-            )}
-          </CardContent>
-        </Card>
-      </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Dettagli account</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-2 text-sm">
-          <div className="flex justify-between border-b border-border pb-2">
-            <span className="text-muted-foreground">Ruolo</span>
-            <span>{ROLE_LABELS[user.role as Role]}</span>
-          </div>
-          {managed.length > 0 && (
-            <div className="flex justify-between gap-3 border-b border-border pb-2">
-              <span className="text-muted-foreground">Responsabile di</span>
-              <span className="text-right">{managed.join(", ")}</span>
+      {/* Una colonna di sezioni, come le altre pagine: prima chi sei, poi
+          cosa puoi modificare. */}
+      <div className="max-w-xl space-y-8">
+        <section aria-labelledby="account" className="space-y-3">
+          <SectionTitle id="account">Account</SectionTitle>
+          <dl className="divide-y divide-border-subtle text-sm">
+            <div className="flex justify-between gap-3 py-2">
+              <dt className="text-muted-foreground">Ruolo</dt>
+              <dd>{ROLE_LABELS[user.role as Role]}</dd>
             </div>
+            {managed.length > 0 && (
+              <div className="flex justify-between gap-3 py-2">
+                <dt className="text-muted-foreground">Responsabile di</dt>
+                <dd className="text-right">{managed.join(", ")}</dd>
+              </div>
+            )}
+            <div className="flex justify-between gap-3 py-2">
+              <dt className="text-muted-foreground">Tipo di rapporto</dt>
+              <dd>{EMPLOYMENT_TYPE_LABELS[user.employmentType as EmploymentType]}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section aria-labelledby="dati-personali" className="space-y-4">
+          <SectionTitle id="dati-personali">Informazioni personali</SectionTitle>
+          <ProfileForm user={{ name: user.name, email: user.email }} ssoManaged={isSsoManaged(user)} />
+        </section>
+
+        <section aria-labelledby="password" className="space-y-4">
+          <SectionTitle id="password">Password</SectionTitle>
+          {localPassword ? (
+            <PasswordForm />
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              Accedi con l&apos;account aziendale: la password si cambia su Keycloak.
+            </p>
           )}
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">Tipo di rapporto</span>
-            <span>{EMPLOYMENT_TYPE_LABELS[user.employmentType as EmploymentType]}</span>
-          </div>
-        </CardContent>
-      </Card>
+        </section>
+      </div>
     </div>
   );
 }

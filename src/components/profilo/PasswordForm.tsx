@@ -49,7 +49,7 @@ export function PasswordForm() {
       </div>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       {success && <p className={`text-sm ${TONE_TEXT.success}`}>Password aggiornata.</p>}
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" variant="outline" disabled={pending}>
         {pending ? "Aggiornamento..." : "Aggiorna password"}
       </Button>
     </form>

@@ -83,7 +83,7 @@ function IosSteps() {
         </li>
       </ol>
       <p className="text-xs text-muted-foreground">
-        Se non parte il download, apri time.colibrivision.it in Safari ed entra in Security.
+        Se non parte il download, apri time.colibrivision.it in Safari ed entra in Sicurezza.
       </p>
       <p className="text-xs text-muted-foreground">
         iPhone e iPad mostrano il profilo come «Non verificato»: è normale, perché non è firmato da
