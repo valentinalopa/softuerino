@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { TONE_TEXT } from "@/lib/tones";
+import { TONE_DOT } from "@/lib/tones";
 import { Pencil } from "lucide-react";
 import { prisma } from "@/lib/prisma";
-import { appendQuery } from "@/lib/utils";
+import { appendQuery, cn } from "@/lib/utils";
 import { addDays, formatFullDateNoYear, startOfDay } from "@/lib/calendar-utils";
 import { buildAttendanceMap, dateKey, lookupAttendance } from "@/lib/attendance-utils";
 import { isHoliday } from "@/lib/leave-days";
@@ -18,6 +18,7 @@ import { LoggedHoursSummary } from "@/components/ore/LoggedHoursSummary";
 import { MonthlySummaryTable } from "@/components/ore/MonthlySummaryTable";
 import { Card, CardContent } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 
 const WINDOW_SIZE = 10;
 // Finestra dei "usati di recente" nel form delle ore.
@@ -241,7 +242,7 @@ async function DailyView({
   });
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <DayStrip
         days={windowDays}
         selectedKey={selectedKey}
@@ -259,81 +260,103 @@ async function DailyView({
         })}
       />
 
-      <div className="flex items-center justify-between">
-        <h2 className="capitalize">
-          {formatFullDateNoYear(selectedDate)}
-        </h2>
-        <span
-          className={`text-sm font-medium ${
-            TONE_TEXT[alreadyLogged ? "success" : restLabel ? "neutral" : "danger"]
-          }`}
-        >
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <h2 className="first-letter:uppercase">{formatFullDateNoYear(selectedDate)}</h2>
+        <Badge variant={alreadyLogged ? "success" : restLabel ? "neutral" : "danger"}>
           {alreadyLogged
             ? `Registrate ${formatHours(totalLogged)}h`
-            : (restLabel ?? "Non ancora registrato")}
-        </span>
+            : (restLabel ?? "Da registrare")}
+        </Badge>
       </div>
 
-      <div className="mx-auto max-w-xl space-y-3">
-        {/* Solo nei giorni lavorativi senza ore né assenze a giornata intera. */}
-        {!alreadyLogged && (!restLabel || selectedNotWorked) && (
-          <DayNotWorkedToggle
-            key={`${selectedKey}-${userId}-${selectedNotWorked}`}
-            userId={userId}
-            dateValue={selectedKey}
-            isToday={selectedKey === dateKey(new Date())}
-            checked={selectedNotWorked}
-          />
-        )}
-        {!alreadyLogged && restLabel && (
-          <p className="text-sm text-muted-foreground">
-            Giornata da non registrare: se si è lavorato comunque, le ore si possono segnare qui sotto.
-          </p>
-        )}
-        {hourlyLeave && (
-          <p className="text-sm text-muted-foreground">
-            {LEAVE_TYPE_LABELS[hourlyLeave.type]} {formatHourlySlot(hourlyLeave)}: vanno registrate
-            le ore lavorate nel resto della giornata.
-          </p>
-        )}
-        {alreadyLogged && !editing ? (
-          <>
-            <LoggedHoursSummary
-              entries={sortClientsByParent(dayEntries.map((e) => ({ ...e.client, hours: e.hours }))).map((e) => ({
-                clientName: clientLabel(e),
-                hours: e.hours,
-              }))}
+      {/* Il form prende la colonna larga; a destra (sotto su telefono, sopra
+          il form) il contesto della giornata: "non ho lavorato", avvisi e
+          legenda della strip. */}
+      <div className="grid gap-x-10 gap-y-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
+        <aside className="space-y-3 lg:order-last">
+          {/* Solo nei giorni lavorativi senza ore né assenze a giornata intera. */}
+          {!alreadyLogged && (!restLabel || selectedNotWorked) && (
+            <DayNotWorkedToggle
+              key={`${selectedKey}-${userId}-${selectedNotWorked}`}
+              userId={userId}
+              dateValue={selectedKey}
+              isToday={selectedKey === dateKey(new Date())}
+              checked={selectedNotWorked}
             />
-            {canEdit && (
-              <div className="flex justify-end">
-                <Link
-                  href={appendQuery(dayHref, { edit: "1" })}
-                  className={buttonVariants({ variant: "outline", size: "sm" })}
-                >
-                  <Pencil />
-                  Modifica
-                </Link>
-              </div>
-            )}
-          </>
-        ) : (
-          <DailyHoursForm
-            key={`${selectedKey}-${userId}`}
-            dateValue={selectedKey}
-            userId={userId}
-            clients={formClients}
-            recentClientIds={recentEntries.map((e) => e.clientId)}
-            existingHours={hoursByClient}
-            doneHref={editing ? dayHref : undefined}
-            cancelHref={editing ? dayHref : undefined}
-          />
-        )}
-        {editing && (
-          <p className="text-xs text-muted-foreground">
-            Azzera tutte le ore e salva per eliminare l&apos;intera giornata.
-          </p>
-        )}
+          )}
+          {!alreadyLogged && restLabel && !selectedNotWorked && (
+            <p className="text-sm text-muted-foreground">
+              Giornata da non registrare: se si è lavorato comunque, le ore si possono segnare qui.
+            </p>
+          )}
+          {hourlyLeave && (
+            <p className="text-sm text-muted-foreground">
+              {LEAVE_TYPE_LABELS[hourlyLeave.type]} {formatHourlySlot(hourlyLeave)}: vanno registrate
+              le ore lavorate nel resto della giornata.
+            </p>
+          )}
+          {editing && (
+            <p className="text-sm text-muted-foreground">
+              Azzera tutte le ore e salva per eliminare l&apos;intera giornata.
+            </p>
+          )}
+          <StripLegend />
+        </aside>
+
+        <div className="min-w-0 space-y-3">
+          {alreadyLogged && !editing ? (
+            <>
+              <LoggedHoursSummary
+                entries={sortClientsByParent(dayEntries.map((e) => ({ ...e.client, hours: e.hours }))).map((e) => ({
+                  clientName: clientLabel(e),
+                  hours: e.hours,
+                }))}
+              />
+              {canEdit && (
+                <div className="flex justify-end">
+                  <Link
+                    href={appendQuery(dayHref, { edit: "1" })}
+                    className={buttonVariants({ variant: "outline", size: "sm" })}
+                  >
+                    <Pencil />
+                    Modifica
+                  </Link>
+                </div>
+              )}
+            </>
+          ) : (
+            <DailyHoursForm
+              key={`${selectedKey}-${userId}`}
+              dateValue={selectedKey}
+              userId={userId}
+              clients={formClients}
+              recentClientIds={recentEntries.map((e) => e.clientId)}
+              existingHours={hoursByClient}
+              doneHref={editing ? dayHref : undefined}
+              cancelHref={editing ? dayHref : undefined}
+            />
+          )}
+        </div>
       </div>
     </div>
+  );
+}
+
+// Cosa vogliono dire i pallini della strip dei giorni.
+function StripLegend() {
+  const items = [
+    { label: "Registrato", dot: TONE_DOT.success },
+    { label: "Da registrare", dot: TONE_DOT.danger },
+    { label: "Da non registrare o futuro", dot: "bg-muted-foreground/30" },
+  ];
+  return (
+    <ul className="hidden space-y-1.5 border-t border-border-subtle pt-3 text-xs text-muted-foreground lg:block">
+      {items.map((item) => (
+        <li key={item.label} className="flex items-center gap-2">
+          <span className={cn("size-1.5 rounded-full", item.dot)} aria-hidden />
+          {item.label}
+        </li>
+      ))}
+    </ul>
   );
 }

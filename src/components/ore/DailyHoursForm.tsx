@@ -173,9 +173,10 @@ export function DailyHoursForm({
       </div>
 
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-      <div className="flex items-center justify-between rounded-xl border border-surface-border bg-muted/40 px-4 py-3">
+      {/* Totale e Salva restano visibili mentre si scorre una lista lunga. */}
+      <div className="surface sticky bottom-4 z-10 flex items-center justify-between px-4 py-3 shadow-md">
         <span className="text-sm text-muted-foreground">
-          Totale ore: <span className="font-semibold text-foreground">{formatHours(total)}</span>
+          Totale <span className="ml-1 text-lg font-semibold text-foreground tabular-nums">{formatHours(total)} h</span>
         </span>
         <div className="flex items-center gap-2">
           {cancelHref && (

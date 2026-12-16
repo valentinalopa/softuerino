@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { SegmentedButtonTabs } from "@/components/SegmentedLinkTabs";
 import { NativeSelectField } from "@/components/form/native-select-field";
 import { DateField } from "@/components/form/date-field";
+import { EmptyLine, SectionTitle } from "@/components/SectionTitle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -41,25 +42,30 @@ export function RecoveryCreditsSection({
   const [adding, setAdding] = useState(false);
 
   return (
-    <section className="space-y-3">
-      <div className="flex items-center justify-between gap-3">
-        <h3 className="text-sm font-semibold text-foreground">Recuperi da fare</h3>
-        {!adding && !readOnly && (
-          <Button type="button" variant="outline" size="sm" onClick={() => setAdding(true)}>
-            <Plus className="size-4" />
-            Aggiungi
-          </Button>
-        )}
-      </div>
+    <section aria-labelledby={`recuperi-${userId}`} className="space-y-3">
+      <SectionTitle
+        id={`recuperi-${userId}`}
+        trailing={
+          !adding &&
+          !readOnly && (
+            <Button type="button" variant="outline" size="sm" onClick={() => setAdding(true)}>
+              <Plus className="size-4" />
+              Aggiungi
+            </Button>
+          )
+        }
+      >
+        Recuperi da fare
+      </SectionTitle>
 
       {adding && <NewCreditForm userId={userId} onDone={() => setAdding(false)} />}
 
       {credits.length === 0 && !adding ? (
-        <p className="text-sm text-muted-foreground">
+        <EmptyLine>
           {readOnly
             ? "Nessun recupero registrato."
             : "Nessun recupero registrato. Aggiungine uno quando matura (es. una trasferta): verrà proposto quando si chiede un recupero."}
-        </p>
+        </EmptyLine>
       ) : (
         <ul className="space-y-2">
           {credits.map((credit) => (

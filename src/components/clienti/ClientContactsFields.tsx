@@ -105,7 +105,7 @@ export function ClientContactsFields({
 
 // Elenco compatto per la tabella clienti: link cliccabili (mailto/tel).
 export function ClientContactsList({ contacts }: { contacts: ClientContact[] }) {
-  if (contacts.length === 0) return <span className="text-sm text-muted-foreground">—</span>;
+  if (contacts.length === 0) return <span className="text-sm text-muted-foreground/60">—</span>;
   return (
     <ul className="space-y-0.5 text-sm">
       {contacts.map((c, i) => {

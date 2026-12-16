@@ -2,7 +2,8 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { cn } from "@/lib/utils";
-import { addDays, isSameDay, startOfMonth, startOfWeek } from "@/lib/calendar-utils";
+import { isSameDay, monthGridDays } from "@/lib/calendar-utils";
+import { MonthDayNumber, MonthGridHeader, monthCellClass } from "@/components/calendar/month-grid";
 import { dateKey, lookupAttendance, type DayEntry } from "@/lib/attendance-utils";
 import { createPresenceEntries, deletePresenceEntries } from "@/lib/actions";
 import {
@@ -30,8 +31,6 @@ import { MonthNav } from "./MonthNav";
 import { AttendanceDayContent } from "./AttendanceDayContent";
 import { unexpectedErrorMessage } from "@/lib/action-error";
 import { toast } from "@/lib/toast";
-
-const WEEKDAY_LABELS = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"];
 
 // Chiave di selezione: ogni box (fascia oraria) di un giorno è selezionabile
 // singolarmente. Le celle vuote usano lo slot fittizio "_empty".
@@ -74,9 +73,7 @@ export function AttendanceMonthCalendar({
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [pending, startTransition] = useTransition();
 
-  const monthStart = startOfMonth(current);
-  const gridStart = startOfWeek(monthStart);
-  const days = Array.from({ length: 42 }, (_, i) => addDays(gridStart, i));
+  const days = monthGridDays(current);
   const today = new Date();
 
   const canDelete =
@@ -176,95 +173,10 @@ export function AttendanceMonthCalendar({
           current={`${current.getFullYear()}-${String(current.getMonth() + 1).padStart(2, "0")}`}
         />
 
-        {editable && selected.size > 0 && (
-          <div className="flex flex-wrap items-center gap-2 rounded-lg border border-surface-border bg-card px-2.5 py-1.5">
-            <span className="text-sm font-medium">
-              {selected.size}{" "}
-              {selected.size === 1 ? "elemento selezionato" : "elementi selezionati"}
-            </span>
-            <NativeSelectField
-              key={slot}
-              name="slot"
-              defaultValue={slot}
-              onValueChange={(value) => setSlot(value as PresenceSlot)}
-              items={PRESENCE_SLOTS.map((s) => ({
-                value: s,
-                label: PRESENCE_SLOT_LABELS[s],
-              }))}
-            />
-            <NativeSelectField
-              key={mode}
-              name="mode"
-              defaultValue={mode}
-              onValueChange={(value) => setMode(value as PresenceMode)}
-              items={PRESENCE_MODES.map((m) => ({
-                value: m,
-                label: PRESENCE_MODE_LABELS[m],
-              }))}
-            />
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => setSelected(new Set())}
-            >
-              Annulla
-            </Button>
-            {canDelete && (
-              <AlertDialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>
-                <AlertDialogTrigger
-                  render={
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="text-destructive hover:text-destructive"
-                    />
-                  }
-                >
-                  Elimina
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>
-                      Eliminare {selected.size === 1 ? "la presenza selezionata" : `le ${selected.size} presenze selezionate`}?
-                    </AlertDialogTitle>
-                    <AlertDialogDescription>
-                      L&apos;operazione non è reversibile.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>Annulla</AlertDialogCancel>
-                    <AlertDialogAction
-                      type="button"
-                      variant="destructive"
-                      disabled={pending}
-                      onClick={deleteSelection}
-                    >
-                      Elimina
-                    </AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
-            )}
-            <Button type="button" size="sm" onClick={applySelection} disabled={pending}>
-              Applica
-            </Button>
-          </div>
-        )}
       </div>
-      {editable && error && (
-        <p role="alert" className="text-right text-sm text-destructive">{error}</p>
-      )}
 
       <div className="overflow-hidden surface">
-        <div className="grid grid-cols-month border-b bg-muted/40 text-xs font-medium text-muted-foreground">
-          {WEEKDAY_LABELS.map((d) => (
-            <div key={d} className="px-2 py-2 text-center">
-              {d}
-            </div>
-          ))}
-        </div>
+        <MonthGridHeader />
         <div className="grid grid-cols-month">
           {days.map((day) => {
             const inMonth = day.getMonth() === current.getMonth();
@@ -294,26 +206,15 @@ export function AttendanceMonthCalendar({
                     : undefined
                 }
                 className={cn(
-                  "flex min-h-[110px] min-w-0 flex-col gap-1 overflow-hidden border-b border-r p-1 md:p-1.5 [&:nth-child(7n)]:border-r-0",
-                  !inMonth && "bg-muted/20",
-                  // Weekend: colonna più stretta e appena velata.
-                  inMonth && (day.getDay() === 0 || day.getDay() === 6) && "bg-muted/15",
+                  monthCellClass(day, "min-h-[104px]"),
                   cellSelectable &&
-                    "cursor-pointer outline-none transition-colors hover:bg-accent/40 focus-visible:bg-accent/40",
+                    "cursor-pointer outline-none transition-colors duration-ds hover:bg-subtle focus-visible:bg-subtle",
                   cellSelectable &&
                     isEmptySelected &&
                     "bg-primary/10 ring-2 ring-inset ring-primary hover:bg-primary/15"
                 )}
               >
-                <span
-                  className={cn(
-                    "flex size-6 items-center justify-center rounded-full text-xs",
-                    !inMonth && "text-muted-foreground",
-                    isToday && "bg-primary font-medium text-primary-foreground"
-                  )}
-                >
-                  {day.getDate()}
-                </span>
+                <MonthDayNumber day={day} inMonth={inMonth} isToday={isToday} />
                 <AttendanceDayContent
                   entry={inMonth ? entry : undefined}
                   interactive={selectable && hasContent}
@@ -325,6 +226,87 @@ export function AttendanceMonthCalendar({
           })}
         </div>
       </div>
+      {/* Barra della selezione in basso e sempre in vista: comparendo non
+          sposta la griglia, e su un mese lungo resta a portata di mano. */}
+      {editable && error && (
+        <p role="alert" className="text-right text-sm text-destructive">{error}</p>
+      )}
+      {editable && selected.size > 0 && (
+        <div className="surface sticky bottom-4 z-10 ml-auto flex w-fit max-w-full flex-wrap items-center gap-2 px-3 py-2 shadow-md">
+          <span className="text-sm font-medium">
+            {selected.size}{" "}
+            {selected.size === 1 ? "elemento selezionato" : "elementi selezionati"}
+          </span>
+          <NativeSelectField
+            key={slot}
+            name="slot"
+            defaultValue={slot}
+            onValueChange={(value) => setSlot(value as PresenceSlot)}
+            items={PRESENCE_SLOTS.map((s) => ({
+              value: s,
+              label: PRESENCE_SLOT_LABELS[s],
+            }))}
+          />
+          <NativeSelectField
+            key={mode}
+            name="mode"
+            defaultValue={mode}
+            onValueChange={(value) => setMode(value as PresenceMode)}
+            items={PRESENCE_MODES.map((m) => ({
+              value: m,
+              label: PRESENCE_MODE_LABELS[m],
+            }))}
+          />
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => setSelected(new Set())}
+          >
+            Annulla
+          </Button>
+          {canDelete && (
+            <AlertDialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>
+              <AlertDialogTrigger
+                render={
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="text-destructive hover:text-destructive"
+                  />
+                }
+              >
+                Elimina
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>
+                    Eliminare {selected.size === 1 ? "la presenza selezionata" : `le ${selected.size} presenze selezionate`}?
+                  </AlertDialogTitle>
+                  <AlertDialogDescription>
+                    L&apos;operazione non è reversibile.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Annulla</AlertDialogCancel>
+                  <AlertDialogAction
+                    type="button"
+                    variant="destructive"
+                    disabled={pending}
+                    onClick={deleteSelection}
+                  >
+                    Elimina
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          )}
+          <Button type="button" size="sm" onClick={applySelection} disabled={pending}>
+            Applica
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,43 +1,39 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import {
-  addDays,
-  eventTouchesDay,
-  isSameDay,
-  startOfMonth,
-  startOfWeek,
-} from "@/lib/calendar-utils";
+import { eventTouchesDay, isSameDay, monthGridDays } from "@/lib/calendar-utils";
+import { MonthDayNumber, MonthGridHeader, monthCellClass } from "./month-grid";
+import { isWorkingDay } from "@/lib/leave-days";
 import { eventTypeStyle } from "./types";
 import type { CalendarEventData } from "./types";
-
-const WEEKDAY_LABELS = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"];
+import type { CalendarAbsence } from "./DayAbsences";
 
 export function MonthView({
   current,
   events,
+  absences,
   onSelectDay,
   onSelectEvent,
 }: {
   current: Date;
   events: CalendarEventData[];
+  // Assenze del team: in ogni giorno lavorativo solo quante sono (il
+  // dettaglio è nella vista giorno), o "Chiusura" se l'azienda è chiusa.
+  absences: CalendarAbsence[];
   onSelectDay: (date: Date) => void;
   onSelectEvent: (event: CalendarEventData) => void;
 }) {
-  const monthStart = startOfMonth(current);
-  const gridStart = startOfWeek(monthStart);
-  const days = Array.from({ length: 42 }, (_, i) => addDays(gridStart, i));
+  const days = monthGridDays(current);
   const today = new Date();
+  const dayStart = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  function absencesOn(day: Date) {
+    const t = dayStart(day);
+    return absences.filter((a) => dayStart(a.startDate) <= t && t <= dayStart(a.endDate));
+  }
 
   return (
     <div className="overflow-hidden surface">
-      <div className="grid grid-cols-month border-b bg-muted/40 text-xs font-medium text-muted-foreground">
-        {WEEKDAY_LABELS.map((d) => (
-          <div key={d} className="px-2 py-2 text-center">
-            {d}
-          </div>
-        ))}
-      </div>
+      <MonthGridHeader />
       <div className="grid grid-cols-month">
         {days.map((day) => {
           const inMonth = day.getMonth() === current.getMonth();
@@ -47,6 +43,9 @@ export function MonthView({
             .sort((a, b) => a.startAt.getTime() - b.startAt.getTime());
           const visible = dayEvents.slice(0, 3);
           const overflow = dayEvents.length - visible.length;
+          const dayAbsences = inMonth && isWorkingDay(day) ? absencesOn(day) : [];
+          const closure = dayAbsences.some((a) => a.type === "chiusura");
+          const absentCount = new Set(dayAbsences.map((a) => a.userId)).size;
 
           return (
             <div
@@ -61,20 +60,12 @@ export function MonthView({
                 if (e.key === "Enter" || e.key === " ") onSelectDay(day);
               }}
               className={cn(
-                "flex min-h-[110px] min-w-0 cursor-pointer flex-col gap-1 overflow-hidden border-b border-r p-1 text-left md:p-1.5 [&:nth-child(7n)]:border-r-0 hover:bg-muted/30",
-                !inMonth && "bg-muted/20 text-muted-foreground",
-                // Weekend: colonna più stretta e appena velata.
-                inMonth && (day.getDay() === 0 || day.getDay() === 6) && "bg-muted/15",
+                monthCellClass(day, "min-h-[104px]"),
+                "cursor-pointer text-left transition-colors duration-ds hover:bg-subtle",
+                closure && "bg-neutral-soft/40",
               )}
             >
-              <span
-                className={cn(
-                  "flex size-6 items-center justify-center rounded-full text-xs",
-                  isToday && "bg-primary font-medium text-primary-foreground"
-                )}
-              >
-                {day.getDate()}
-              </span>
+              <MonthDayNumber day={day} inMonth={inMonth} isToday={isToday} />
               <div className="flex flex-col gap-0.5">
                 {visible.map((event) => {
                   const style = eventTypeStyle(event.type);
@@ -110,6 +101,14 @@ export function MonthView({
                   </span>
                 )}
               </div>
+              {(closure || absentCount > 0) && (
+                <span className="mt-auto flex items-center gap-1.5 px-1 text-2xs text-muted-foreground">
+                  <span className="size-1.5 shrink-0 rounded-full bg-muted-foreground/50" aria-hidden />
+                  <span className="truncate">
+                    {closure ? "Chiusura" : `${absentCount} assent${absentCount === 1 ? "e" : "i"}`}
+                  </span>
+                </span>
+              )}
             </div>
           );
         })}

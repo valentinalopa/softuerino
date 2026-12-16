@@ -16,6 +16,7 @@ import {
   addDays,
   addMonths,
   formatFullDate,
+  formatFullDateNoYear,
   formatMonthYear,
   formatWeekRange,
   startOfDay,
@@ -109,16 +110,26 @@ export function CalendarView({
   const periodLabel = useMemo(() => {
     if (view === "month") return formatMonthYear(current);
     if (view === "week") return formatWeekRange(startOfWeek(current));
-    return formatFullDate(current);
+    // Nell'anno in corso l'anno si omette: su telefono il titolo ci sta.
+    return current.getFullYear() === new Date().getFullYear()
+      ? formatFullDateNoYear(current)
+      : formatFullDate(current);
   }, [view, current]);
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <Button type="button" variant="outline" size="sm" onClick={goToday}>
-            Oggi
-          </Button>
+        <div className="flex min-w-0 items-center gap-2">
+          {/* Titolo cliccabile: scelta di mese e anno, poi vista del mese. */}
+          <MonthYearPicker
+            label={periodLabel}
+            year={current.getFullYear()}
+            month={current.getMonth()}
+            onSelect={(y, m) => {
+              setCurrent(new Date(y, m, 1));
+              setView("month");
+            }}
+          />
           <div className="flex items-center">
             <Button
               type="button"
@@ -139,16 +150,9 @@ export function CalendarView({
               <ChevronRight className="size-4" />
             </Button>
           </div>
-          {/* Titolo cliccabile: scelta di mese e anno, poi vista del mese. */}
-          <MonthYearPicker
-            label={periodLabel}
-            year={current.getFullYear()}
-            month={current.getMonth()}
-            onSelect={(y, m) => {
-              setCurrent(new Date(y, m, 1));
-              setView("month");
-            }}
-          />
+          <Button type="button" variant="outline" size="sm" onClick={goToday}>
+            Oggi
+          </Button>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -175,6 +179,7 @@ export function CalendarView({
             <MonthView
               current={current}
               events={events}
+              absences={absences}
               onSelectDay={openDay}
               onSelectEvent={setSelected}
             />

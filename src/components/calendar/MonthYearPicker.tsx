@@ -60,7 +60,7 @@ export function MonthYearPicker({
           />
         }
       >
-        <h2 className="truncate capitalize">{label}</h2>
+        <h2 className="truncate text-base leading-7 capitalize sm:text-xl">{label}</h2>
         <ChevronDown className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       </PopoverTrigger>
       <PopoverContent align="start" className="w-[17.5rem]">

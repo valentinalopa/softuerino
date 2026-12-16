@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, Clock3, Timer } from "lucide-react";
+import { Clock3, Timer } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth/session";
 import { getLeaveBalance, getPendingOverdrafts } from "@/lib/leave-balance";
@@ -10,7 +10,7 @@ import { addDays, formatDayMonth, formatFullDateNoYear, formatTime, startOfDay }
 import { buildAttendanceMap, dateKey, lookupAttendance } from "@/lib/attendance-utils";
 import { isWorkingDay } from "@/lib/leave-days";
 import { cn } from "@/lib/utils";
-import { TONE_SOFT, TONE_TEXT } from "@/lib/tones";
+import { TONE_SOFT } from "@/lib/tones";
 import {
   MISSING_BALANCE_TEXT,
   formatAmount,
@@ -23,6 +23,8 @@ import { eventTypeStyle } from "@/components/calendar/types";
 import { LEAVE_TYPE_LABELS, EVENT_TYPE_LABELS, PARTITA_IVA_ASSENZE_DAYS_PER_YEAR, canDecideOwnLeave, isAdminRole, SENSITIVE_LEAVE_TYPES } from "@/lib/constants";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
+import { EmptyLine, SectionTitle } from "@/components/SectionTitle";
+import { BalanceStat, BalanceStrip } from "@/components/saldi/BalanceStrip";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Oggi" };
@@ -183,51 +185,52 @@ export default async function Home() {
         <SectionTitle id="saldi" action={{ href: "/richieste", label: "Dettaglio saldi" }}>
           I tuoi saldi
         </SectionTitle>
-        <div
-          className={cn(
-            "surface grid grid-cols-1 divide-y divide-border-subtle sm:grid-cols-2 sm:divide-y-0",
-            statCount === 4 ? "xl:grid-cols-4" : "",
-            // Divisori verticali tra le colonne; su due colonne la seconda
-            // riga ha anche quello orizzontale.
-            "sm:[&>*:nth-child(even)]:border-l sm:[&>*:nth-child(n+3)]:border-t xl:[&>*]:border-t-0! xl:[&>*:not(:first-child)]:border-l",
-            "[&>*]:border-border-subtle"
-          )}
-        >
+        <BalanceStrip count={statCount}>
           {balance.kind === "assenze" ? (
-            <Stat
+            <BalanceStat
               label="Assenze rimanenti"
-              value={balance.assenzeRemaining}
+              value={formatAmount(balance.assenzeRemaining)}
               unit="gg"
+              negative={balance.assenzeRemaining < 0}
               sub={`su ${formatAmount(PARTITA_IVA_ASSENZE_DAYS_PER_YEAR)} l'anno`}
               href="/richieste"
             />
           ) : (
             <>
-              <Stat
+              <HourStat
                 label="Ferie"
                 value={balance.ferie?.remaining ?? null}
                 dailyHours={balance.dailyHours}
                 sub={balance.ferie ? hourBalanceDetail(balance.ferie, balance.dailyHours) : MISSING_BALANCE_TEXT}
-                href="/richieste"
               />
-              <Stat
+              <HourStat
                 label="Permessi ROL"
                 value={balance.permesso?.remaining ?? null}
                 dailyHours={balance.dailyHours}
                 sub={balance.permesso ? hourBalanceDetail(balance.permesso, balance.dailyHours) : MISSING_BALANCE_TEXT}
-                href="/richieste"
               />
-              <Stat
+              <BalanceStat
                 label="Malattia quest'anno"
-                value={balance.malattiaDaysRegistered}
+                value={formatAmount(balance.malattiaDaysRegistered)}
                 unit="gg"
                 sub="nessun tetto"
                 href="/richieste"
               />
             </>
           )}
-          <HoursStat missingDays={missingDays} />
-        </div>
+          <BalanceStat
+            label="Ore"
+            value={missingDays.length > 0 ? String(missingDays.length) : "In pari"}
+            unit={missingDays.length > 0 ? "da registrare" : undefined}
+            danger={missingDays.length > 0}
+            sub={
+              missingDays.length > 0
+                ? `giorni lavorativi dal ${formatDayMonth(missingDays[0])}`
+                : "nessun giorno da registrare"
+            }
+            href={missingDays.length > 0 ? `/ore?date=${dateKey(missingDays[0])}` : "/ore"}
+          />
+        </BalanceStrip>
       </section>
 
       <div className="grid grid-cols-1 gap-x-10 gap-y-8 md:grid-cols-2 xl:grid-cols-3">
@@ -306,39 +309,6 @@ export default async function Home() {
   );
 }
 
-// Titolo di sezione con, a destra, il link alla pagina completa.
-function SectionTitle({
-  id,
-  action,
-  children,
-}: {
-  id: string;
-  action?: { href: string; label: string };
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="flex items-baseline justify-between gap-4 border-b border-border-subtle pb-2">
-      <h2 id={id} className="text-base leading-6">
-        {children}
-      </h2>
-      {action && (
-        <Link
-          href={action.href}
-          className="flex shrink-0 items-center gap-0.5 text-sm text-muted-foreground transition-colors duration-ds hover:text-foreground"
-        >
-          {action.label}
-          <ChevronRight className="size-3.5" aria-hidden />
-        </Link>
-      )}
-    </div>
-  );
-}
-
-// Stato vuoto: una riga, non un riquadro.
-function EmptyLine({ children }: { children: React.ReactNode }) {
-  return <p className="text-sm text-muted-foreground">{children}</p>;
-}
-
 // Ore non registrate negli ultimi giorni lavorativi: è un'azione da fare,
 // quindi sta in cima con il pulsante che porta al primo giorno mancante.
 function MissingHoursBanner({ missingDays }: { missingDays: Date[] }) {
@@ -364,67 +334,26 @@ function MissingHoursBanner({ missingDays }: { missingDays: Date[] }) {
   );
 }
 
-// Una voce della striscia dei saldi: numero grande, unità e dettaglio sotto.
-function Stat({
+// Saldo in ore: accanto il numero anche in giorni; null = non impostato.
+function HourStat({
   label,
   value,
-  unit,
-  sub,
-  href,
   dailyHours,
+  sub,
 }: {
   label: string;
-  // null = saldo non ancora impostato.
   value: number | null;
-  // Unità accanto al numero (es. "gg"); con dailyHours il saldo è in ore.
-  unit?: string;
-  sub?: string;
-  href: string;
-  // Saldo in ore: accanto si mostra anche in giorni.
-  dailyHours?: number;
+  dailyHours: number;
+  sub: string;
 }) {
-  const negative = value !== null && value < 0;
   return (
-    <Link href={href} className="group block p-5 transition-colors duration-ds hover:bg-subtle">
-      <p className="flex h-6 items-center justify-between gap-2 text-sm text-muted-foreground">
-        {label}
-        {negative && <Badge variant="danger">In negativo</Badge>}
-      </p>
-      <p className="mt-2 flex items-baseline gap-1.5 tabular-nums">
-        <span className={cn("text-4xl leading-none font-semibold tracking-tight text-foreground", negative && TONE_TEXT.danger)}>
-          {value === null ? "—" : formatAmount(value)}
-        </span>
-        {value !== null && (
-          <span className="text-sm font-medium text-muted-foreground">
-            {dailyHours !== undefined ? `h · ${formatAmount(hoursAsDays(value, dailyHours))} gg` : unit}
-          </span>
-        )}
-      </p>
-      {sub && <p className="mt-2 text-xs leading-5 text-muted-foreground">{sub}</p>}
-    </Link>
-  );
-}
-
-// Stato delle ore nella striscia dei saldi. Se mancano giorni l'azione è già
-// in "Da fare": qui resta solo il conteggio.
-function HoursStat({ missingDays }: { missingDays: Date[] }) {
-  const first = missingDays[0];
-  const count = missingDays.length;
-  return (
-    <Link
-      href={first ? `/ore?date=${dateKey(first)}` : "/ore"}
-      className="group block p-5 transition-colors duration-ds hover:bg-subtle"
-    >
-      <p className="flex h-6 items-center text-sm text-muted-foreground">Ore</p>
-      <p className="mt-2 flex items-baseline gap-1.5 tabular-nums">
-        <span className={cn("text-4xl leading-none font-semibold tracking-tight text-foreground", count > 0 && TONE_TEXT.danger)}>
-          {count > 0 ? count : "In pari"}
-        </span>
-        {count > 0 && <span className="text-sm font-medium text-muted-foreground">da registrare</span>}
-      </p>
-      <p className="mt-2 text-xs leading-5 text-muted-foreground">
-        {count > 0 ? `giorni lavorativi dal ${formatDayMonth(first)}` : "nessun giorno da registrare"}
-      </p>
-    </Link>
+    <BalanceStat
+      label={label}
+      value={value === null ? "—" : formatAmount(value)}
+      unit={value === null ? undefined : `h · ${formatAmount(hoursAsDays(value, dailyHours))} gg`}
+      negative={value !== null && value < 0}
+      sub={sub}
+      href="/richieste"
+    />
   );
 }

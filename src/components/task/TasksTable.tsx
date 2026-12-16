@@ -8,7 +8,7 @@ import { TASK_PRIORITY_LABELS, type TaskPriority } from "@/lib/constants";
 import { formatDate } from "@/lib/leave-format";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import type { Tone } from "@/lib/tones";
+import { TONE_TEXT, type Tone } from "@/lib/tones";
 import { TaskStatusSelect } from "@/components/task/TaskStatusSelect";
 import { ConfirmDeleteButton } from "@/components/ConfirmDeleteButton";
 import { deleteTask } from "@/lib/actions";
@@ -68,8 +68,35 @@ function TaskTitle({ task }: { task: TaskRow }) {
   );
 }
 
+// Bassa resta testo: il colore va solo a ciò che chiede attenzione.
 export function PriorityBadge({ priority }: { priority: TaskPriority }) {
+  if (priority === "low") {
+    return <span className="text-xs text-muted-foreground">{TASK_PRIORITY_LABELS.low}</span>;
+  }
   return <Badge variant={PRIORITY_TONES[priority]}>{TASK_PRIORITY_LABELS[priority]}</Badge>;
+}
+
+// Scadenza letta rispetto a oggi: scaduta in rosso, entro tre giorni in
+// giallo, oggi e domani a parole. I task completati non scadono.
+function DueDate({ date, done }: { date: Date; done: boolean }) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const day = new Date(date);
+  day.setHours(0, 0, 0, 0);
+  const days = Math.round((day.getTime() - today.getTime()) / 86_400_000);
+  const label = days === 0 ? "Oggi" : days === 1 ? "Domani" : formatDate(date);
+  if (done) return <span className="text-muted-foreground">{formatDate(date)}</span>;
+  return (
+    <span
+      className={cn(
+        "whitespace-nowrap",
+        days < 0 ? `font-medium ${TONE_TEXT.danger}` : days <= 3 ? `font-medium ${TONE_TEXT.warning}` : "text-muted-foreground"
+      )}
+      title={formatDate(date)}
+    >
+      {days < 0 ? `Scaduto il ${formatDate(date)}` : label}
+    </span>
+  );
 }
 
 // Intestazione cliccabile: primo clic nel verso proposto, poi alterna.
@@ -198,9 +225,9 @@ export function TasksTable({
               />
             </div>
             <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-              {task.client && <Badge variant="outline">{task.client.name}</Badge>}
+              {task.client && <span className="font-medium text-foreground">{task.client.name}</span>}
               {task.priority && <PriorityBadge priority={task.priority as TaskPriority} />}
-              {task.dueDate && <span>Scadenza {formatDate(task.dueDate)}</span>}
+              {task.dueDate && <DueDate date={task.dueDate} done={task.status === "done"} />}
             </div>
             {task.assignees.length > 0 && (
               <p className="text-xs text-muted-foreground">{task.assignees.map((a) => a.user.name).join(", ")}</p>
@@ -223,7 +250,9 @@ export function TasksTable({
             <SortableHead sortKey="status" sort={sort} onSort={handleSort}>Stato</SortableHead>
             <SortableHead sortKey="priority" sort={sort} onSort={handleSort}>Priorità</SortableHead>
             <SortableHead sortKey="dueDate" sort={sort} onSort={handleSort}>Scadenza</SortableHead>
-            <TableHead className="text-right">Azioni</TableHead>
+            <TableHead>
+              <span className="sr-only">Azioni</span>
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -251,18 +280,17 @@ export function TasksTable({
               <TableCell className="min-w-48 font-medium whitespace-normal break-words">
                 <TaskTitle task={task} />
               </TableCell>
-              <TableCell className="text-muted-foreground">
-                {task.client ? (
-                  // Neutro: i colori della riga restano a stato e priorità.
-                  <Badge variant="outline">{task.client.name}</Badge>
-                ) : (
-                  "—"
-                )}
+              {/* Testo semplice: i colori della riga restano a stato, priorità
+                  e scadenza. */}
+              <TableCell className="text-foreground">
+                {task.client ? task.client.name : <span className="text-muted-foreground/60">—</span>}
               </TableCell>
               <TableCell className="min-w-40 whitespace-normal text-muted-foreground">
-                {task.assignees.length > 0
-                  ? task.assignees.map((a) => a.user.name).join(", ")
-                  : "—"}
+                {task.assignees.length > 0 ? (
+                  task.assignees.map((a) => a.user.name).join(", ")
+                ) : (
+                  <span className="text-muted-foreground/60">—</span>
+                )}
               </TableCell>
               <TableCell>
                 <TaskStatusSelect taskId={task.id} status={task.status} />
@@ -270,8 +298,12 @@ export function TasksTable({
               <TableCell>
                 {task.priority && <PriorityBadge priority={task.priority as TaskPriority} />}
               </TableCell>
-              <TableCell className="text-muted-foreground">
-                {task.dueDate ? formatDate(task.dueDate) : "—"}
+              <TableCell>
+                {task.dueDate ? (
+                  <DueDate date={task.dueDate} done={task.status === "done"} />
+                ) : (
+                  <span className="text-muted-foreground/60">—</span>
+                )}
               </TableCell>
               <TableCell className="text-right">
                 <ConfirmDeleteButton

@@ -5,7 +5,7 @@ import { requireUser } from "@/lib/auth/session";
 import { isAdminRole } from "@/lib/constants";
 import { can } from "@/lib/permissions";
 import { sortClientsByParent } from "@/lib/clients";
-import { byName, normalizeSearch } from "@/lib/utils";
+import { byName, cn, normalizeSearch } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
 import { ActiveBadge } from "@/components/ActiveBadge";
 import { ClientCategoryBadges } from "@/components/clienti/ClientCategoryBadges";
@@ -70,6 +70,11 @@ export default async function ClientiPage({ searchParams }: { searchParams: Prom
     contacts: contactsByClient.get(client.id) ?? [],
   }));
 
+  // I clienti disattivati restano leggibili ma attenuati; le azioni no, così
+  // non sembrano disabilitate.
+  const dimmed = (client: { active: boolean }) => (client.active ? undefined : "opacity-60");
+  const activeCount = clients.filter((client) => client.active).length;
+
   // Opzioni dei form admin: un cliente può far parte solo di un cliente
   // principale (un livello).
   const structure: ClientStructureOptions | undefined = isAdmin
@@ -100,7 +105,11 @@ export default async function ClientiPage({ searchParams }: { searchParams: Prom
     <div className={client.parentId ? "flex gap-1.5 pl-4" : undefined}>
       {client.parentId && <CornerDownRight className="mt-0.5 size-4 shrink-0 text-muted-foreground" />}
       <div className="min-w-0">
-        <p className="font-medium break-words text-foreground">{client.name}</p>
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-medium break-words text-foreground">
+          {client.name}
+          {/* Lo stato si vede solo quando fa notizia. */}
+          {!client.active && <ActiveBadge active={false} />}
+        </p>
         {client.loggerUsers.length > 0 && (
           <p className="text-xs font-normal text-muted-foreground">
             Solo per {client.loggerUsers.map((u) => u.name).join(", ")}
@@ -122,7 +131,14 @@ export default async function ClientiPage({ searchParams }: { searchParams: Prom
         <NewClientDialog structure={structure} />
       </div>
 
-      <UrlSearchInput placeholder="Cerca cliente…" />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <UrlSearchInput placeholder="Cerca cliente…" />
+        <p className="text-sm text-muted-foreground tabular-nums">
+          {clients.length === 1 ? "1 cliente" : `${clients.length} clienti`}
+          {activeCount < clients.length &&
+            ` · ${clients.length - activeCount} ${clients.length - activeCount === 1 ? "disattivato" : "disattivati"}`}
+        </p>
+      </div>
 
       <Card>
         <CardContent>
@@ -130,11 +146,10 @@ export default async function ClientiPage({ searchParams }: { searchParams: Prom
             {clients.map((client) => (
               <MobileListItem key={client.id}>
                 <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0 pt-1.5">{nameBlock(client)}</div>
+                  <div className={cn("min-w-0 pt-1.5", dimmed(client))}>{nameBlock(client)}</div>
                   {rowActions(client)}
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <ActiveBadge active={client.active} />
+                <div className={dimmed(client)}>
                   <ClientCategoryBadges categories={client.categories} />
                 </div>
                 {isAdmin && client.contacts.length > 0 && <ClientContactsList contacts={client.contacts} />}
@@ -148,7 +163,6 @@ export default async function ClientiPage({ searchParams }: { searchParams: Prom
             <TableHeader>
               <TableRow>
                 <TableHead>Nome</TableHead>
-                <TableHead>Stato</TableHead>
                 <TableHead>Categorie</TableHead>
                 {isAdmin && <TableHead>Contatti</TableHead>}
                 <TableHead></TableHead>
@@ -157,15 +171,12 @@ export default async function ClientiPage({ searchParams }: { searchParams: Prom
             <TableBody>
               {clients.map((client) => (
                 <TableRow key={client.id}>
-                  <TableCell>{nameBlock(client)}</TableCell>
-                  <TableCell>
-                    <ActiveBadge active={client.active} />
-                  </TableCell>
-                  <TableCell>
+                  <TableCell className={dimmed(client)}>{nameBlock(client)}</TableCell>
+                  <TableCell className={dimmed(client)}>
                     <ClientCategoryBadges categories={client.categories} />
                   </TableCell>
                   {isAdmin && (
-                    <TableCell className="max-w-72">
+                    <TableCell className={cn("max-w-72", dimmed(client))}>
                       <ClientContactsList contacts={client.contacts} />
                     </TableCell>
                   )}
@@ -174,7 +185,7 @@ export default async function ClientiPage({ searchParams }: { searchParams: Prom
               ))}
               {clients.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={isAdmin ? 5 : 4} className="text-center text-muted-foreground">
+                  <TableCell colSpan={isAdmin ? 4 : 3} className="text-center text-muted-foreground">
                     {query ? "Nessun cliente corrisponde alla ricerca." : "Nessun cliente ancora."}
                   </TableCell>
                 </TableRow>
