@@ -7,9 +7,9 @@ import { getRecoveryCreditsForUsers, toOpenRecoveryCredits, type RecoveryCreditV
 import {
   MISSING_BALANCE_TEXT,
   formatAmount,
-  formatHoursAndDays,
   formatToRecover,
   hourBalanceDetail,
+  hoursAsDays,
 } from "@/lib/leave-format";
 import { formatWhen } from "@/lib/leave-format";
 import { NewLeaveRequestDialog } from "@/components/NewLeaveRequestDialog";
@@ -17,7 +17,8 @@ import { SegmentedLinkTabs } from "@/components/SegmentedLinkTabs";
 import { LeaveRequestsTable, StatusBadge } from "@/components/richieste/LeaveRequestsTable";
 import { NotificationCard, NotificationItem } from "@/components/richieste/NotificationCard";
 import { PayslipComparison } from "@/components/team/PayslipComparison";
-import { CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { SectionTitle } from "@/components/SectionTitle";
+import { BalanceStat, BalanceStrip } from "@/components/saldi/BalanceStrip";
 import { LEAVE_TYPE_LABELS, PARTITA_IVA_ASSENZE_DAYS_PER_YEAR, type EmploymentType } from "@/lib/constants";
 import { Card, CardContent } from "@/components/ui/card";
 import { canDecideOwnLeave, isAdminRole, SENSITIVE_LEAVE_TYPES } from "@/lib/constants";
@@ -73,7 +74,7 @@ export default async function RichiestePage({
   const ownCredits = recoveryCredits.get(user.id) ?? [];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <h1>Richieste</h1>
@@ -218,71 +219,58 @@ async function MyRequestsView({
         </NotificationCard>
       )}
 
-      <div
-        className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${toRecover ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}
-      >
-        {balance.kind === "assenze" ? (
-          <BalanceCard
-            label="Assenze rimanenti"
-            negative={balance.assenzeRemaining < 0}
-            value={`${formatAmount(balance.assenzeRemaining)} giorni`}
-            detail={`su ${formatAmount(PARTITA_IVA_ASSENZE_DAYS_PER_YEAR)} l'anno`}
-          />
-        ) : (
-          <>
-            <BalanceCard
-              label="Ferie rimanenti"
-              negative={(balance.ferie?.remaining ?? 0) < 0}
-              value={balance.ferie ? formatHoursAndDays(balance.ferie.remaining, balance.dailyHours) : "—"}
-              detail={balance.ferie ? hourBalanceDetail(balance.ferie, balance.dailyHours) : MISSING_BALANCE_TEXT}
+      <section aria-labelledby="saldi" className="space-y-3">
+        <SectionTitle id="saldi">I tuoi saldi</SectionTitle>
+        <BalanceStrip count={(balance.kind === "assenze" ? 1 : 3) + (toRecover ? 1 : 0)}>
+          {balance.kind === "assenze" ? (
+            <BalanceStat
+              label="Assenze rimanenti"
+              value={formatAmount(balance.assenzeRemaining)}
+              unit="gg"
+              negative={balance.assenzeRemaining < 0}
+              sub={`su ${formatAmount(PARTITA_IVA_ASSENZE_DAYS_PER_YEAR)} l'anno`}
             />
-            <BalanceCard
-              label="Permessi ROL rimanenti"
-              negative={(balance.permesso?.remaining ?? 0) < 0}
-              value={balance.permesso ? formatHoursAndDays(balance.permesso.remaining, balance.dailyHours) : "—"}
-              detail={balance.permesso ? hourBalanceDetail(balance.permesso, balance.dailyHours) : MISSING_BALANCE_TEXT}
+          ) : (
+            <>
+              <BalanceStat
+                label="Ferie"
+                value={balance.ferie ? formatAmount(balance.ferie.remaining) : "—"}
+                unit={balance.ferie ? hoursUnit(balance.ferie.remaining, balance.dailyHours) : undefined}
+                negative={(balance.ferie?.remaining ?? 0) < 0}
+                sub={balance.ferie ? hourBalanceDetail(balance.ferie, balance.dailyHours) : MISSING_BALANCE_TEXT}
+              />
+              <BalanceStat
+                label="Permessi ROL"
+                value={balance.permesso ? formatAmount(balance.permesso.remaining) : "—"}
+                unit={balance.permesso ? hoursUnit(balance.permesso.remaining, balance.dailyHours) : undefined}
+                negative={(balance.permesso?.remaining ?? 0) < 0}
+                sub={balance.permesso ? hourBalanceDetail(balance.permesso, balance.dailyHours) : MISSING_BALANCE_TEXT}
+              />
+              <BalanceStat
+                label="Malattia quest'anno"
+                value={formatAmount(balance.malattiaDaysRegistered)}
+                unit="gg"
+                sub="nessun tetto"
+              />
+            </>
+          )}
+          {toRecover && (
+            <BalanceStat
+              label="Da recuperare"
+              value={toRecover}
+              sub={ownCredits
+                .filter((credit) => credit.status !== "fatto")
+                .map((credit) => credit.reason)
+                .join(", ")}
             />
-            <BalanceCard
-              label="Malattia"
-              value={`${formatAmount(balance.malattiaDaysRegistered)} giorni`}
-              detail="quest'anno, nessun tetto"
-            />
-          </>
-        )}
-        {toRecover && (
-          <BalanceCard
-            label="Da recuperare"
-            value={toRecover}
-            detail={ownCredits
-              .filter((credit) => credit.status !== "fatto")
-              .map((credit) => credit.reason)
-              .join(", ")}
-          />
-        )}
-      </div>
+          )}
+        </BalanceStrip>
+      </section>
 
-      {balance.kind === "dipendente" && balance.startMonth && balance.ferie && balance.permesso && (
-        <Card className="max-w-xl">
-          <CardHeader>
-            <CardTitle>Come nella busta paga</CardTitle>
-            <CardDescription>
-              Ore (e giorni), partendo dall&apos;ultima busta inserita. Un giorno vale{" "}
-              {formatAmount(balance.dailyHours)} ore.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <PayslipComparison
-              startMonth={balance.startMonth}
-              ferie={balance.ferie}
-              permesso={balance.permesso}
-              dailyHours={balance.dailyHours}
-            />
-          </CardContent>
-        </Card>
-      )}
-
-      <div className="space-y-4">
-        <h2>Le mie richieste</h2>
+      {/* Le richieste vengono subito dopo i saldi: è quello per cui si apre la
+          pagina. Il confronto con la busta paga è un dettaglio, in fondo. */}
+      <section aria-labelledby="le-mie-richieste" className="space-y-3">
+        <SectionTitle id="le-mie-richieste">Le mie richieste</SectionTitle>
         <SegmentedLinkTabs
           items={[
             {
@@ -315,30 +303,30 @@ async function MyRequestsView({
             />
           </CardContent>
         </Card>
-      </div>
+      </section>
+
+      {balance.kind === "dipendente" && balance.startMonth && balance.ferie && balance.permesso && (
+        <section aria-labelledby="busta-paga" className="space-y-3">
+          <SectionTitle id="busta-paga">Come nella busta paga</SectionTitle>
+          <p className="text-sm text-muted-foreground">
+            Ore (e giorni), partendo dall&apos;ultima busta inserita. Un giorno vale{" "}
+            {formatAmount(balance.dailyHours)} ore.
+          </p>
+          <div className="surface max-w-2xl px-5 py-2">
+            <PayslipComparison
+              startMonth={balance.startMonth}
+              ferie={balance.ferie}
+              permesso={balance.permesso}
+              dailyHours={balance.dailyHours}
+            />
+          </div>
+        </section>
+      )}
     </>
   );
 }
 
-function BalanceCard({
-  label,
-  value,
-  detail,
-  negative = false,
-}: {
-  label: string;
-  value: string;
-  detail?: string;
-  negative?: boolean;
-}) {
-  return (
-    <Card>
-      <CardContent>
-        <p className="text-sm text-muted-foreground">{label}</p>
-        <p className={`mt-1 text-lg font-semibold ${negative ? "text-destructive" : ""}`}>{value}</p>
-        {negative && <p className="mt-0.5 text-xs font-medium text-destructive">In negativo</p>}
-        {detail && <p className="mt-0.5 text-xs text-muted-foreground">{detail}</p>}
-      </CardContent>
-    </Card>
-  );
+// Unità accanto a un saldo in ore: "h · 4,4 gg".
+function hoursUnit(hours: number, dailyHours: number) {
+  return `h · ${formatAmount(hoursAsDays(hours, dailyHours))} gg`;
 }

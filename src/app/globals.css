@@ -410,7 +410,7 @@
   }
   /* Titoli in Clash Grotesk: h1 = titolo di pagina, h2 = titolo di sezione. */
   h1 {
-    @apply font-heading text-3xl leading-9 font-semibold tracking-tight text-foreground;
+    @apply font-heading text-2xl leading-8 font-semibold tracking-tight text-foreground;
   }
   h2 {
     @apply font-heading text-lg leading-7 font-semibold text-foreground;

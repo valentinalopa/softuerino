@@ -71,8 +71,11 @@ export function TaskFilters({
   // Membri: senza filtro vedono i propri task (vedi la pagina).
   mineByDefault: boolean;
 }) {
+  // Su mobile i tre menu stanno in una griglia a due colonne di uguale
+  // larghezza (persone e clienti sopra, ordinamento sotto) invece di tre
+  // righe di larghezze diverse. I contenitori interni spariscono dal layout.
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="grid w-full grid-cols-2 gap-3 sm:flex sm:w-auto sm:flex-wrap sm:items-center max-sm:[&>div:first-child]:contents max-sm:[&_.relative]:w-full max-sm:[&_select]:w-full">
       <UrlSelectFilters
         filters={[
           {

@@ -60,7 +60,7 @@ export function PermissionMatrix({
             <label
               key={m}
               className={cn(
-                "flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm",
+                "flex cursor-pointer items-center gap-2 rounded-md border px-3 py-1.5 text-sm",
                 mode === m ? "border-primary-border bg-primary-soft" : "border-border"
               )}
             >

@@ -20,7 +20,7 @@ export default async function ImpostazioniPage() {
   const user = await requireUser();
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div>
         <h1>Impostazioni</h1>
         <p className="text-sm text-muted-foreground">Preferenze generali dell&apos;applicazione.</p>

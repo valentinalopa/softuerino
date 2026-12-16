@@ -1,15 +1,16 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
-// DS Tabs, variante "pill": guscio Neutral 100, tab attiva bianca con ombra xs.
+// DS Tabs: guscio Neutral 100, tab attiva bianca con ombra xs. Raggi e
+// altezza delle Tabs di shadcn (guscio 36px arrotondato lg, schede md).
 // Unico stile di tab dell'app: con link (navigazione) o con pulsanti (stato
 // locale, es. vista del calendario).
-const TRACK = "flex w-fit max-w-full gap-1 overflow-x-auto rounded-full border border-surface-border bg-muted p-1";
+const TRACK = "flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-lg border border-surface-border bg-muted p-[3px]";
 
 function itemClass(active: boolean) {
   return cn(
     // Su mobile più compatte: ci stanno anche 4-5 schede senza scorrere.
-    "rounded-full px-2.5 py-2 text-xs leading-none whitespace-nowrap transition-colors duration-ds ease-ds sm:px-4 sm:text-sm",
+    "rounded-md px-2 py-1.5 text-xs leading-4 whitespace-nowrap transition-colors duration-ds ease-ds sm:px-3 sm:text-sm sm:leading-5",
     active
       ? "bg-card font-semibold text-primary-soft-foreground shadow-xs"
       : "font-medium text-muted-foreground hover:text-foreground"

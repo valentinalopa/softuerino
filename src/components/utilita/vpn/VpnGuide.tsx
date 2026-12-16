@@ -132,7 +132,7 @@ export function VpnGuide() {
               href={OPENVPN_CLIENT_PAGE}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+              className="-my-2 inline-flex items-center gap-1 py-2 text-xs text-muted-foreground hover:text-foreground"
             >
               Altre versioni
               <ExternalLink className="size-3" />

@@ -1034,6 +1034,47 @@ export async function saveDailyTimeEntries(formData: FormData) {
   revalidatePath("/");
 }
 
+// Vista settimana del log ore: più giornate in un salvataggio. Ogni giornata
+// passa dalle stesse regole del form giornaliero (replaceDayFor); prima si
+// controllano tutte, così un errore di battitura non salva metà settimana.
+export async function saveWeekTimeEntries(input: {
+  userId?: string;
+  days: { date: string; entries: { clientId: string; hours: number }[] }[];
+}): Promise<ActionResult> {
+  const user = await requireWritableUser();
+  if (!user) return READ_ONLY_ERROR;
+
+  const targetUserId = input.userId?.trim() || user.id;
+  const days = (Array.isArray(input.days) ? input.days : []).map((d) => ({
+    date: String(d?.date ?? ""),
+    entries: (Array.isArray(d?.entries) ? d.entries : [])
+      .map((e) => ({ clientId: String(e?.clientId ?? ""), hours: Number(e?.hours) }))
+      .filter((e) => e.clientId && Number.isFinite(e.hours) && e.hours > 0),
+  }));
+  if (days.length === 0) return { error: "Nessuna giornata da salvare" };
+  if (days.length > 7) return { error: "Si salva al massimo una settimana" };
+  for (const d of days) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d.date)) return { error: "Data non valida" };
+    if (d.entries.reduce((sum, e) => sum + e.hours, 0) > 24) {
+      return { error: "Non si possono registrare più di 24 ore in un giorno" };
+    }
+  }
+
+  const actor = { id: user.id, role: user.role };
+  for (const d of days) {
+    try {
+      await timeService.replaceDayFor(actor, targetUserId, d.date, d.entries);
+    } catch (err) {
+      revalidatePath("/ore");
+      return eventServiceError(err);
+    }
+  }
+
+  revalidatePath("/ore");
+  revalidatePath(`/team/${targetUserId}`);
+  revalidatePath("/");
+}
+
 // "Oggi non ho lavorato" nel log ore: segna (o toglie) una giornata da non
 // registrare, senza promemoria né avvisi di ore mancanti. Non vale per una
 // giornata che ha già ore. Un admin può farlo anche per un altro membro.

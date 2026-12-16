@@ -29,11 +29,11 @@ export function TaskStatusSelect({
 
   return (
     <div className="flex flex-col gap-1">
-      {/* Select a forma di badge: resta modificabile dalla riga. */}
+      {/* Select con l'aspetto di un badge: resta modificabile dalla riga. */}
       <NativeSelect
         aria-label="Stato"
         className={cn(
-          "h-7 rounded-full border-transparent pr-7 pl-2.5 text-xs font-semibold shadow-none",
+          "h-7 rounded-md border-transparent pr-7 pl-2 text-xs font-medium shadow-none md:text-xs",
           TONE_SOFT[TASK_STATUS_TONES[value as TaskStatus] ?? "neutral"]
         )}
         iconClassName="right-2 size-3.5 text-current opacity-70"

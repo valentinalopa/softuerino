@@ -44,7 +44,17 @@ export function HoursByClientChart({
     >
       <BarChart data={rows}>
         <CartesianGrid vertical={false} />
-        <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} />
+        {/* Tutti i mesi, a passo regolare, solo con il nome ("gen"): così ci
+            stanno anche su telefono. Mese e anno completi nel tooltip. */}
+        <XAxis
+          dataKey="label"
+          tickLine={false}
+          axisLine={false}
+          tickMargin={8}
+          interval={0}
+          fontSize={11}
+          tickFormatter={(value: string) => value.split(" ")[0]}
+        />
         <YAxis tickLine={false} axisLine={false} tickMargin={8} width={32} />
         <ChartTooltip
           // Sopra la legenda, che altrimenti si sovrappone al tooltip.

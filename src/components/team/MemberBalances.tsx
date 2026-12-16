@@ -3,12 +3,15 @@
 import { useState, useTransition } from "react";
 import { format } from "date-fns";
 import { setBalanceStart, setLeaveBalances } from "@/lib/actions";
-import { formatAmount } from "@/lib/leave-format";
+import { formatAmount, hoursAsDays } from "@/lib/leave-format";
 import type { BalanceKind } from "@/lib/constants";
 import type { BalanceFigures, HourBalance } from "@/lib/leave-balance";
 import type { RecoveryCreditView } from "@/lib/recovery-credits";
 import { TONE_TEXT } from "@/lib/tones";
-import { BALANCE_KIND_LABELS, BalanceMeters } from "@/components/team/BalanceMeters";
+import { BALANCE_KIND_LABELS } from "@/components/team/BalanceMeters";
+import { BalanceStat, BalanceStrip } from "@/components/saldi/BalanceStrip";
+import { SectionTitle } from "@/components/SectionTitle";
+import { cn } from "@/lib/utils";
 import { RecoveryCreditsSection } from "@/components/richieste/RecoveryCreditsSection";
 import { PayslipComparison } from "@/components/team/PayslipComparison";
 import { Button } from "@/components/ui/button";
@@ -17,6 +20,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 type Balances = Partial<Record<BalanceKind, BalanceFigures>>;
+
+const KIND_ORDER: BalanceKind[] = ["ferie", "permesso", "assenze"];
 
 // Saldi in ore di un dipendente (assenti per le partite IVA).
 export type HourBalances = {
@@ -55,66 +60,98 @@ export function MemberBalances({
   outsideAllowance: { label: string; value: number; unit: string }[];
   canEdit: boolean;
 }) {
-  return (
-    <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>{hours ? "Saldo" : `Saldo ${year}`}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <BalanceMeters balances={balances} toRecover={toRecover} />
-        </CardContent>
-      </Card>
+  const kinds = KIND_ORDER.filter((kind) => balances[kind]);
+  const showPayslip = Boolean(hours?.startMonth && hours.ferie && hours.permesso);
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
-        {hours?.startMonth && hours.ferie && hours.permesso && (
-          <Card>
-            <CardHeader>
-              <CardTitle>Come nella busta paga</CardTitle>
-              <CardDescription>
-                Ore (e giorni), partendo dall&apos;ultima busta inserita. Un giorno vale{" "}
-                {formatAmount(hours.dailyHours)} ore.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
+  // Prima i numeri (stessa striscia di Oggi e Richieste), poi il dettaglio:
+  // busta paga a sinistra, recuperi e fuori monte a destra. La modifica dei
+  // saldi è un'azione del super admin e sta in fondo, separata.
+  return (
+    <div className="space-y-8">
+      <section aria-labelledby="saldo" className="space-y-3">
+        <SectionTitle id="saldo">{hours ? "Saldo" : `Saldo ${year}`}</SectionTitle>
+        <BalanceStrip count={kinds.length + (toRecover ? 1 : 0)}>
+          {kinds.map((kind) => (
+            <FigureStat key={kind} kind={kind} figures={balances[kind]!} />
+          ))}
+          {toRecover && <BalanceStat label="Da recuperare" value={toRecover} sub="recuperi non ancora fatti" />}
+        </BalanceStrip>
+      </section>
+
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2">
+        {showPayslip && hours && (
+          <section aria-labelledby="busta-paga" className="space-y-3">
+            <SectionTitle id="busta-paga">Come nella busta paga</SectionTitle>
+            <p className="text-sm text-muted-foreground">
+              Ore (e giorni), partendo dall&apos;ultima busta inserita. Un giorno vale{" "}
+              {formatAmount(hours.dailyHours)} ore.
+            </p>
+            <div className="surface px-5 py-2">
               <PayslipComparison
-                startMonth={hours.startMonth}
-                ferie={hours.ferie}
-                permesso={hours.permesso}
+                startMonth={hours.startMonth!}
+                ferie={hours.ferie!}
+                permesso={hours.permesso!}
                 dailyHours={hours.dailyHours}
               />
-            </CardContent>
-          </Card>
+            </div>
+          </section>
         )}
-        {canEdit && hours && <PayslipForm userId={userId} hours={hours} />}
-        {canEdit && !hours && <BalanceForm userId={userId} balances={balances} year={year} />}
 
-        <Card>
-          <CardContent>
-            <RecoveryCreditsSection userId={userId} credits={recoveryCredits} readOnly={!canEdit} />
-          </CardContent>
-        </Card>
+        {/* Con la busta paga, recuperi e fuori monte stanno in colonna a
+            destra; senza (partite IVA) si affiancano. */}
+        <div className={cn("grid grid-cols-1 items-start gap-8", !showPayslip && "lg:col-span-2 lg:grid-cols-2")}>
+          <RecoveryCreditsSection userId={userId} credits={recoveryCredits} readOnly={!canEdit} />
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Fuori monte nel {year}</CardTitle>
-            <CardDescription>Non scalano i saldi.</CardDescription>
-          </CardHeader>
-          <CardContent>
+          <section aria-labelledby="fuori-monte" className="space-y-3">
+            <SectionTitle id="fuori-monte">Fuori monte nel {year}</SectionTitle>
+            <p className="text-sm text-muted-foreground">Non scalano i saldi.</p>
             <dl className="divide-y divide-border-subtle text-sm">
               {outsideAllowance.map((item) => (
                 <div key={item.label} className="flex items-center justify-between py-2">
                   <dt className="text-muted-foreground">{item.label}</dt>
-                  <dd className="font-medium text-foreground">
+                  <dd
+                    className={cn(
+                      "font-medium tabular-nums",
+                      item.value > 0 ? "text-foreground" : "text-muted-foreground"
+                    )}
+                  >
                     {formatAmount(item.value)} {item.unit}
                   </dd>
                 </div>
               ))}
             </dl>
-          </CardContent>
-        </Card>
+          </section>
+        </div>
       </div>
+
+      {canEdit && (
+        <div className="max-w-2xl">
+          {hours ? (
+            <PayslipForm userId={userId} hours={hours} />
+          ) : (
+            <BalanceForm userId={userId} balances={balances} year={year} />
+          )}
+        </div>
+      )}
     </div>
+  );
+}
+
+// Un saldo della striscia: residuo grande, sotto il monte dell'anno.
+function FigureStat({ kind, figures }: { kind: BalanceKind; figures: BalanceFigures }) {
+  const { label, unit } = BALANCE_KIND_LABELS[kind];
+  if (figures.missing) {
+    return <BalanceStat label={label} value="—" sub="Da impostare dalla busta paga" />;
+  }
+  const { remaining, reference, referenceNote, dailyHours } = figures;
+  return (
+    <BalanceStat
+      label={label}
+      value={formatAmount(remaining)}
+      unit={dailyHours !== undefined ? `h · ${formatAmount(hoursAsDays(remaining, dailyHours))} gg` : unit}
+      negative={remaining < 0}
+      sub={[`su ${formatAmount(reference)} ${unit} l'anno`, referenceNote].filter(Boolean).join(" · ")}
+    />
   );
 }
 

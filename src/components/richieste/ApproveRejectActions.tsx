@@ -36,8 +36,9 @@ export function ApproveRejectActions({ requestId, version }: { requestId: string
   }
 
   return (
-    <div className="flex flex-col items-end gap-1">
-      <div className="flex gap-2">
+    <div className="flex min-w-0 flex-col items-end gap-1">
+      {/* Su schermi stretti i bottoni vanno a capo invece di uscire dal riquadro. */}
+      <div className="flex flex-wrap justify-end gap-2">
         {!noteOpen && (
           <Button
             type="button"

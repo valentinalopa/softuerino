@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ChevronUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   eventTouchesDay,
@@ -30,7 +31,7 @@ export function TimeGrid({
   pageScroll?: boolean;
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
-  const startRef = useRef<HTMLDivElement>(null);
+  const [showEarly, setShowEarly] = useState(false);
   const today = new Date();
 
   // Punto di partenza della vista: le 07:00, oppure il primo evento che inizia
@@ -46,12 +47,15 @@ export function TimeGrid({
   }
   const startTop = Math.max(0, (startMinutes / 60) * HOUR_HEIGHT - 24);
 
+  // Con lo scroll di pagina (telefono) non si salta all'ora di inizio: la
+  // pagina finirebbe sotto titolo e navigazione. Le ore prima restano
+  // nascoste dietro un pulsante.
+  const hiddenHours = pageScroll && !showEarly ? Math.floor(startMinutes / 60) : 0;
+  // 8px in meno: l'etichetta della prima ora visibile sta sopra la sua riga.
+  const hiddenTop = hiddenHours > 0 ? hiddenHours * HOUR_HEIGHT - 8 : 0;
+
   useEffect(() => {
-    if (pageScroll) {
-      startRef.current?.scrollIntoView({ block: "start" });
-    } else {
-      scrollRef.current?.scrollTo({ top: startTop });
-    }
+    if (!pageScroll) scrollRef.current?.scrollTo({ top: startTop });
   }, [pageScroll, startTop]);
 
   const columns = `56px repeat(${days.length}, minmax(0, 1fr))`;
@@ -81,22 +85,25 @@ export function TimeGrid({
         ))}
       </div>
 
+      {hiddenHours > 0 && (
+        <button
+          type="button"
+          onClick={() => setShowEarly(true)}
+          className="flex w-full items-center justify-center gap-1.5 border-b py-2 text-xs text-muted-foreground transition-colors duration-ds hover:bg-muted hover:text-foreground"
+        >
+          <ChevronUp className="size-3.5" aria-hidden />
+          Mostra dalle 00:00
+        </button>
+      )}
       <div
         ref={scrollRef}
-        className={pageScroll ? undefined : "max-h-[600px] overflow-y-auto"}
+        className={pageScroll ? "overflow-hidden" : "max-h-[600px] overflow-y-auto"}
+        style={pageScroll ? { height: HOUR_HEIGHT * 24 - hiddenTop } : undefined}
       >
         <div
           className="relative grid"
-          style={{ gridTemplateColumns: columns }}
+          style={{ gridTemplateColumns: columns, marginTop: -hiddenTop }}
         >
-          {pageScroll && (
-            <div
-              ref={startRef}
-              aria-hidden
-              className="pointer-events-none absolute inset-x-0"
-              style={{ top: startTop }}
-            />
-          )}
           <div className="relative" style={{ height: HOUR_HEIGHT * 24 }}>
             {HOURS.map((h) => (
               <div

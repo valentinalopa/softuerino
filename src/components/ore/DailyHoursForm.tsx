@@ -12,7 +12,7 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@/components/ui/input-group";
-import { SearchIcon, XIcon } from "lucide-react";
+import { ChevronDownIcon, CopyIcon, SearchIcon, XIcon } from "lucide-react";
 import { cn, normalizeSearch } from "@/lib/utils";
 import { formatHours } from "@/lib/ore-utils";
 import { submitKeepingValues } from "@/components/form/submit-keeping-values";
@@ -26,6 +26,7 @@ export function DailyHoursForm({
   clients,
   recentClientIds = [],
   existingHours,
+  previousDay,
   doneHref,
   cancelHref,
 }: {
@@ -37,6 +38,8 @@ export function DailyHoursForm({
   // Clienti con ore negli ultimi giorni: in cima, così non vanno cercati.
   recentClientIds?: string[];
   existingHours: Record<string, number>;
+  // Ultima giornata registrata, da copiare con un clic.
+  previousDay?: { label: string; hours: Record<string, number> };
   // Dove tornare dopo un salvataggio in modalità modifica (rimuove ?edit=1).
   doneHref?: string;
   cancelHref?: string;
@@ -57,6 +60,23 @@ export function DailyHoursForm({
   const otherClients = clients.filter((c) => !recent.has(c.id));
   // Titoletti solo se ci sono entrambi i gruppi e non si sta cercando.
   const showGroups = recentClients.length > 0 && otherClients.length > 0 && !normalizedQuery;
+  // Con i recenti in cima, gli altri clienti restano chiusi finché non
+  // servono: si aprono a mano, cercando o se hanno già ore.
+  const [showOthers, setShowOthers] = useState(() =>
+    otherClients.some((c) => existingHours[c.id])
+  );
+  const othersCollapsed = showGroups && !showOthers;
+
+  // Copia: solo i clienti ancora nel form; le altre righe si svuotano.
+  const copyable = previousDay
+    ? Object.entries(previousDay.hours).filter(([id]) => clients.some((c) => c.id === id))
+    : [];
+  const copyTotal = copyable.reduce((sum, [, h]) => sum + h, 0);
+  function copyPreviousDay() {
+    const copied = Object.fromEntries(copyable);
+    setHours(Object.fromEntries(clients.map((c) => [c.id, copied[c.id] ? String(copied[c.id]) : ""])));
+    if (copyable.some(([id]) => !recent.has(id))) setShowOthers(true);
+  }
 
   async function handleSubmit(formData: FormData) {
     setError(null);
@@ -84,8 +104,14 @@ export function DailyHoursForm({
     <form onSubmit={submitKeepingValues(handleSubmit)} className="space-y-3">
       <input type="hidden" name="date" value={dateValue} />
       <input type="hidden" name="userId" value={userId} />
+      {copyable.length > 0 && total === 0 && (
+        <Button type="button" variant="soft" size="sm" onClick={copyPreviousDay}>
+          <CopyIcon />
+          Come {previousDay!.label} · {formatHours(copyTotal)} h
+        </Button>
+      )}
       {clients.length > 0 && (
-        <InputGroup className="h-10">
+        <InputGroup>
           <InputGroupAddon>
             <SearchIcon />
           </InputGroupAddon>
@@ -118,12 +144,24 @@ export function DailyHoursForm({
           { label: "Altri clienti", items: otherClients },
         ].map((group) => [
           showGroups && group.items.length > 0 && (
-            <p
-              key={group.label}
-              className="bg-muted/40 px-4 py-1.5 text-2xs font-semibold tracking-label text-muted-foreground uppercase"
-            >
-              {group.label}
-            </p>
+            group.label === "Altri clienti" && othersCollapsed ? (
+              <button
+                key={group.label}
+                type="button"
+                onClick={() => setShowOthers(true)}
+                className="flex w-full items-center justify-between bg-muted/40 px-4 py-2.5 text-left text-sm text-muted-foreground transition-colors duration-ds hover:bg-muted hover:text-foreground"
+              >
+                Mostra gli altri {group.items.length} clienti
+                <ChevronDownIcon className="size-4" aria-hidden />
+              </button>
+            ) : (
+              <p
+                key={group.label}
+                className="bg-muted/40 px-4 py-1.5 text-2xs font-semibold tracking-label text-muted-foreground uppercase"
+              >
+                {group.label}
+              </p>
+            )
           ),
           ...group.items.map((client) => (
             // Le righe filtrate si nascondono ma restano nel form: il
@@ -133,7 +171,7 @@ export function DailyHoursForm({
               key={client.id}
               className={cn(
                 "flex items-center justify-between gap-3 px-4 py-3",
-                !matches(client.name) && "hidden"
+                (!matches(client.name) || (othersCollapsed && !recent.has(client.id))) && "hidden"
               )}
             >
               <label htmlFor={`hours-${client.id}`} className="font-medium">
@@ -173,9 +211,10 @@ export function DailyHoursForm({
       </div>
 
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-      <div className="flex items-center justify-between rounded-xl border border-surface-border bg-muted/40 px-4 py-3">
+      {/* Totale e Salva restano visibili mentre si scorre una lista lunga. */}
+      <div className="surface sticky bottom-4 z-10 flex items-center justify-between px-4 py-3 shadow-md">
         <span className="text-sm text-muted-foreground">
-          Totale ore: <span className="font-semibold text-foreground">{formatHours(total)}</span>
+          Totale <span className="ml-1 text-lg font-semibold text-foreground tabular-nums">{formatHours(total)} h</span>
         </span>
         <div className="flex items-center gap-2">
           {cancelHref && (

@@ -22,6 +22,7 @@ import { Badge } from "@/components/ui/badge";
 import { ResponsabileBadge, UserLevelBadges } from "@/components/team/UserLevel";
 import { managedDepartmentNames } from "@/lib/departments";
 import { ActiveBadge } from "@/components/ActiveBadge";
+import { EmptyLine, SectionTitle } from "@/components/SectionTitle";
 import { EditTeamMemberForm } from "@/components/team/EditTeamMemberForm";
 import { DeleteMemberButton } from "@/components/team/DeleteMemberButton";
 import { LeaveRequestsTable } from "@/components/richieste/LeaveRequestsTable";
@@ -32,13 +33,10 @@ import { SegmentedLinkTabs } from "@/components/SegmentedLinkTabs";
 import { StartImpersonationButton } from "@/components/impersonation/StartImpersonationButton";
 import { OreLogSection, type OreLogParams } from "@/components/ore/OreLogSection";
 import { AttendanceSection } from "@/components/presenze/AttendanceSection";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button";
 import { getReport } from "@/lib/services/report";
-import { HoursByClientChart } from "@/components/panoramica/HoursByClientChart";
-import { ClientDistributionChart } from "@/components/panoramica/ClientDistributionChart";
-import { LeaveStatsChart } from "@/components/panoramica/LeaveStatsChart";
-import { ClientBreakdownTable } from "@/components/panoramica/ClientBreakdownTable";
+import { ReportBody } from "@/components/panoramica/ReportBody";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Scheda membro" };
@@ -99,7 +97,8 @@ export default async function TeamMemberPage({
             <div className="flex flex-wrap items-center gap-2">
               <h1>{member.name}</h1>
               <UserLevelBadges role={member.role} departments={managed} />
-              <ActiveBadge active={member.active} />
+              {/* Lo stato si mostra solo se la persona è disattivata. */}
+              {!member.active && <ActiveBadge active={false} />}
             </div>
             <p className="text-sm text-muted-foreground">{member.email}</p>
           </div>
@@ -171,45 +170,7 @@ export default async function TeamMemberPage({
 // e super admin (la pagina è già riservata; getReport lo ricontrolla).
 async function ReportTab({ memberId, actorRole }: { memberId: string; actorRole: string }) {
   const report = await getReport({ role: actorRole }, new Date(), memberId);
-  return (
-    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-      <Card>
-        <CardHeader>
-          <CardTitle>Ore per cliente nel tempo</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <HoursByClientChart rows={report.hoursByMonth.rows} clients={report.hoursByMonth.clients} />
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Distribuzione ore per cliente</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ClientDistributionChart totals={report.clientTotals} />
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Assenze ({report.year})</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <LeaveStatsChart totals={report.leaveTotals} />
-        </CardContent>
-      </Card>
-
-      <Card className="md:col-span-2">
-        <CardHeader>
-          <CardTitle>Ore per cliente (ultimi {report.months} mesi)</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ClientBreakdownTable rows={report.clientBreakdown.rows} />
-        </CardContent>
-      </Card>
-    </div>
-  );
+  return <ReportBody report={report} leaveTitle={`Assenze nel ${report.year}`} />;
 }
 
 async function ProfiloTab({
@@ -236,44 +197,43 @@ async function ProfiloTab({
     orderBy: { department: { name: "asc" } },
   });
 
+  // Profilo come sezioni con titolo invece di tre card impilate: il form ha
+  // il suo riquadro, l'eliminazione è separata in fondo con il bordo rosso.
   return (
-    <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>Reparti</CardTitle>
-        </CardHeader>
-        <CardContent className="text-sm">
-          {departments.length > 0 ? (
-            <div className="flex flex-wrap gap-2">
-              {departments.map((d) =>
-                d.isManager ? (
-                  <ResponsabileBadge key={d.department.name} department={d.department.name} />
-                ) : (
-                  <Badge key={d.department.name} variant="neutral">
-                    {d.department.name}
-                  </Badge>
-                )
-              )}
-            </div>
-          ) : (
-            <p className="text-muted-foreground">Nessun reparto.</p>
-          )}
-          {member.reportsTo && (
-            <p className="mt-2">Fa capo a: {member.reportsTo.split(",").join(", ")}</p>
-          )}
-          <p className="mt-1 text-xs text-muted-foreground">
-            Organigramma gestito in Keycloak dall&apos;IT, aggiornato a ogni accesso.
+    <div className="max-w-3xl space-y-8">
+      <section aria-labelledby="reparti" className="space-y-3">
+        <SectionTitle id="reparti">Reparti</SectionTitle>
+        {departments.length > 0 ? (
+          <div className="flex flex-wrap gap-2">
+            {departments.map((d) =>
+              d.isManager ? (
+                <ResponsabileBadge key={d.department.name} department={d.department.name} />
+              ) : (
+                <Badge key={d.department.name} variant="neutral">
+                  {d.department.name}
+                </Badge>
+              )
+            )}
+          </div>
+        ) : (
+          <EmptyLine>Nessun reparto.</EmptyLine>
+        )}
+        {member.reportsTo && (
+          <p className="text-sm">
+            <span className="text-muted-foreground">Fa capo a</span>{" "}
+            <span className="font-medium text-foreground">{member.reportsTo.split(",").join(", ")}</span>
           </p>
-        </CardContent>
-      </Card>
+        )}
+        <p className="text-xs text-muted-foreground">
+          Organigramma gestito in Keycloak dall&apos;IT, aggiornato a ogni accesso.
+        </p>
+      </section>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Informazioni personali</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {/* Un admin non modifica gli account dei super admin. */}
-          {roles.includes(member.role as Role) ? (
+      <section aria-labelledby="info-personali" className="space-y-3">
+        <SectionTitle id="info-personali">Informazioni personali</SectionTitle>
+        {/* Un admin non modifica gli account dei super admin. */}
+        {roles.includes(member.role as Role) ? (
+          <div className="surface p-5">
             <EditTeamMemberForm
               user={member}
               isSelf={isSelf}
@@ -281,28 +241,29 @@ async function ProfiloTab({
               ssoManaged={isSsoManaged(member)}
               ssoEnabled={isOidcConfigured()}
             />
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              Solo un super admin può modificare l&apos;account di un super admin.
-            </p>
-          )}
-        </CardContent>
-      </Card>
+          </div>
+        ) : (
+          <EmptyLine>Solo un super admin può modificare l&apos;account di un super admin.</EmptyLine>
+        )}
+      </section>
 
       {/* Mai il proprio account; un admin non elimina i super admin. */}
       {!isSelf && roles.includes(member.role as Role) && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Elimina account</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-wrap items-center justify-between gap-3">
+        <section
+          aria-labelledby="elimina-account"
+          className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-danger/30 p-5"
+        >
+          <div className="min-w-0 max-w-prose space-y-1">
+            <h2 id="elimina-account" className="text-base leading-6">
+              Elimina account
+            </h2>
             <p className="text-sm text-muted-foreground">
               Cancella la persona con richieste, presenze, ore e partecipazioni agli eventi. Se ha
               solo smesso di lavorare con voi, meglio disattivarla.
             </p>
-            <DeleteMemberButton user={member} />
-          </CardContent>
-        </Card>
+          </div>
+          <DeleteMemberButton user={member} />
+        </section>
       )}
     </div>
   );

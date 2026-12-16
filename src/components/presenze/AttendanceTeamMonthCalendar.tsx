@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
-import { addDays, formatFullDate, isSameDay, startOfMonth, startOfWeek } from "@/lib/calendar-utils";
+import { formatFullDate, isSameDay, monthGridDays } from "@/lib/calendar-utils";
+import { MonthDayNumber, MonthGridHeader, monthCellClass } from "@/components/calendar/month-grid";
 import { dateKey, lookupAttendance, type DayEntry } from "@/lib/attendance-utils";
 import { LEAVE_STATUS_LABELS, PRESENCE_SLOT_LABELS } from "@/lib/constants";
 import { formatTimeRange } from "@/lib/leave-format";
@@ -16,7 +17,6 @@ import {
   type DayCategory,
 } from "./attendance-styles";
 
-const WEEKDAY_LABELS = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"];
 const MAX_VISIBLE_AVATARS = 6;
 
 type Selected = { category: DayCategory; day: Date };
@@ -46,21 +46,13 @@ export function AttendanceTeamMonthCalendar({
 }) {
   const [selected, setSelected] = useState<Selected | null>(null);
   const map = useMemo(() => new Map(entries), [entries]);
-  const monthStart = startOfMonth(current);
-  const gridStart = startOfWeek(monthStart);
-  const days = Array.from({ length: 42 }, (_, i) => addDays(gridStart, i));
+  const days = monthGridDays(current);
   const today = new Date();
   const initialsById = disambiguatedInitials(users);
 
   return (
     <div className="overflow-hidden surface">
-      <div className="grid grid-cols-month border-b bg-muted/40 text-xs font-medium text-muted-foreground">
-        {WEEKDAY_LABELS.map((d) => (
-          <div key={d} className="px-2 py-2 text-center">
-            {d}
-          </div>
-        ))}
-      </div>
+      <MonthGridHeader />
       <div className="grid grid-cols-month">
         {days.map((day) => {
           const inMonth = day.getMonth() === current.getMonth();
@@ -70,22 +62,9 @@ export function AttendanceTeamMonthCalendar({
           return (
             <div
               key={day.toISOString()}
-              className={cn(
-                "flex min-h-[150px] min-w-0 flex-col gap-1 overflow-hidden border-b border-r p-1 md:p-1.5 [&:nth-child(7n)]:border-r-0",
-                !inMonth && "bg-muted/20",
-                // Weekend: colonna più stretta e appena velata.
-                inMonth && (day.getDay() === 0 || day.getDay() === 6) && "bg-muted/15",
-              )}
+              className={monthCellClass(day, "min-h-[150px]")}
             >
-              <span
-                className={cn(
-                  "flex size-6 items-center justify-center rounded-full text-xs",
-                  !inMonth && "text-muted-foreground",
-                  isToday && "bg-primary font-medium text-primary-foreground"
-                )}
-              >
-                {day.getDate()}
-              </span>
+              <MonthDayNumber day={day} inMonth={inMonth} isToday={isToday} />
               <div className="flex flex-col gap-1">
                 {categories.map((category) => (
                   <CategoryRow
@@ -227,7 +206,7 @@ function CategoryDetails({
         <DialogTitle className="first-letter:uppercase">{formatFullDate(day)}</DialogTitle>
         <span
           className={cn(
-            "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium",
+            "inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium",
             category.chip
           )}
         >

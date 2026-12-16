@@ -33,7 +33,9 @@ export function DayStrip({
   const todayKey = dateKey(today);
 
   return (
-    <div className="flex items-center gap-2">
+    // Un solo riquadro con i giorni dentro, al posto di una card per giorno:
+    // il selezionato si riconosce dal fondo accent, oggi da un'etichetta.
+    <div className="surface flex items-center gap-1 p-1.5">
       <Link
         href={prevHref}
         aria-label="Giorni precedenti"
@@ -62,15 +64,18 @@ export function DayStrip({
               href={appendQuery(basePath, { date: key, window: windowKey })}
               aria-current={selected ? "date" : undefined}
               className={cn(
-                "flex min-w-16 flex-1 flex-col items-center gap-1.5 rounded-lg border border-surface-border bg-card px-2 py-2 text-center transition-colors duration-ds hover:bg-muted/40",
-                selected && "border-foreground"
+                "flex min-w-14 flex-1 flex-col items-center gap-1 rounded-lg px-2 py-2 text-center transition-colors duration-ds",
+                selected ? "bg-primary-soft text-primary-soft-foreground" : "hover:bg-muted",
+                (rest || future) && !selected && "text-muted-foreground"
               )}
             >
-              <span className="text-2xs text-muted-foreground">
-                {shortDayLabel(day)}
+              <span className={cn("text-2xs", selected ? "font-semibold" : "text-muted-foreground")}>
+                {key === todayKey ? "Oggi" : shortDayLabel(day)}
               </span>
-              <span className="text-lg font-semibold">{day.getDate()}</span>
-              <span className={cn("size-2 rounded-full", dotClass)} />
+              <span className={cn("text-lg leading-6 font-semibold tabular-nums", !(rest || future) && !selected && "text-foreground")}>
+                {day.getDate()}
+              </span>
+              <span className={cn("size-1.5 rounded-full", dotClass)} />
             </Link>
           );
         })}

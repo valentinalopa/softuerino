@@ -16,7 +16,7 @@ export function DayStripScroller({ selectedKey, children }: { selectedKey: strin
   }, [selectedKey]);
 
   return (
-    <div ref={ref} className="relative flex flex-1 gap-2 overflow-x-auto">
+    <div ref={ref} className="relative flex flex-1 gap-1 overflow-x-auto [scrollbar-width:none]">
       {children}
     </div>
   );

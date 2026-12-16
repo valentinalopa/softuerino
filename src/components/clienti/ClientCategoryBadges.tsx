@@ -1,6 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import type { Tone } from "@/lib/tones";
 import {
+  CLIENT_CATEGORIES,
   CLIENT_CATEGORY_LABELS,
   parseClientCategories,
   type ClientCategory,
@@ -13,9 +14,12 @@ const CATEGORY_TONES: Record<ClientCategory, Tone> = {
 };
 
 export function ClientCategoryBadges({ categories }: { categories: string }) {
-  const parsed = parseClientCategories(categories);
+  // Sempre nello stesso ordine, così le colonne si leggono in verticale.
+  const parsed = parseClientCategories(categories).sort(
+    (a, b) => CLIENT_CATEGORIES.indexOf(a) - CLIENT_CATEGORIES.indexOf(b)
+  );
   if (parsed.length === 0) {
-    return <span className="text-muted-foreground">—</span>;
+    return <span className="text-muted-foreground/60">—</span>;
   }
   return (
     <div className="flex flex-wrap gap-1">

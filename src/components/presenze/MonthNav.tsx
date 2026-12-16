@@ -22,12 +22,12 @@ export function MonthNav({
   const [year, month] = (current ?? "").split("-").map(Number);
   return (
     <div className="flex min-w-0 items-center gap-2">
-      <Link
-        href={todayHref}
-        className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
-      >
-        Oggi
-      </Link>
+      {/* Come nel calendario degli eventi: prima il mese, poi frecce e Oggi. */}
+      {current ? (
+        <MonthYearPicker label={monthLabel} year={year} month={month - 1} baseHref={todayHref} />
+      ) : (
+        <h2 className="text-base capitalize sm:text-xl">{monthLabel}</h2>
+      )}
       <div className="flex items-center">
         <Link
           href={prevHref}
@@ -44,11 +44,12 @@ export function MonthNav({
           <ChevronRight className="size-4" />
         </Link>
       </div>
-      {current ? (
-        <MonthYearPicker label={monthLabel} year={year} month={month - 1} baseHref={todayHref} />
-      ) : (
-        <h2 className="capitalize">{monthLabel}</h2>
-      )}
+      <Link
+        href={todayHref}
+        className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+      >
+        Oggi
+      </Link>
     </div>
   );
 }

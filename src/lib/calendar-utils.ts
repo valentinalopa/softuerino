@@ -164,3 +164,12 @@ export function formatTime(date: Date) {
     minute: "2-digit",
   }).format(date);
 }
+
+// Giorni della griglia di un mese, da lunedì: solo le settimane che toccano
+// il mese (4-6), così non resta una riga tutta del mese dopo.
+export function monthGridDays(current: Date) {
+  const gridStart = startOfWeek(startOfMonth(current));
+  const monthEnd = endOfMonth(current);
+  const span = Math.round((startOfDay(monthEnd).getTime() - gridStart.getTime()) / 86_400_000) + 1;
+  return Array.from({ length: Math.ceil(span / 7) * 7 }, (_, i) => addDays(gridStart, i));
+}

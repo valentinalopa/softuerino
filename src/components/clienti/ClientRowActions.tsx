@@ -184,7 +184,8 @@ export function ClientRowActions({
               type="button"
               variant="ghost"
               size="icon-sm"
-              className="text-destructive hover:text-destructive"
+              // Grigio come le altre azioni di riga, rosso solo al passaggio.
+              className="text-muted-foreground hover:text-destructive"
               aria-label="Elimina"
             />
           }

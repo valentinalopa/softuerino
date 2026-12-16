@@ -60,7 +60,7 @@ export default async function PersonePage({
   const vista: Vista = !hasList || vistaParam === "organigramma" ? "organigramma" : "elenco";
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <h1>Persone</h1>
@@ -164,8 +164,8 @@ async function AdminPeopleList({
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
+                  {!user.active && <ActiveBadge active={false} />}
                   <UserLevelBadges role={user.role} departments={managedBy.get(user.id) ?? []} />
-                  <ActiveBadge active={user.active} />
                   <span className="text-xs text-muted-foreground">
                     {EMPLOYMENT_TYPE_LABELS[user.employmentType as keyof typeof EMPLOYMENT_TYPE_LABELS] ??
                       user.employmentType}
@@ -173,6 +173,7 @@ async function AdminPeopleList({
                 </div>
                 {balances.get(user.id) && (
                   <BalanceMeters
+                    compact
                     balances={balanceFigures(balances.get(user.id)!)}
                     toRecover={formatToRecover(recoveryCredits.get(user.id) ?? [])}
                   />
@@ -191,18 +192,20 @@ async function AdminPeopleList({
                 <TableHead>Membro</TableHead>
                 <TableHead>Ruolo e contratto</TableHead>
                 <TableHead>Saldo {year}</TableHead>
-                <TableHead>Stato</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {users.map((user) => (
-                <LinkRow key={user.id} href={`/team/${user.id}`}>
+                // Lo stato si vede solo quando fa notizia: le persone
+                // disattivate hanno il badge e la riga attenuata.
+                <LinkRow key={user.id} href={`/team/${user.id}`} className={user.active ? undefined : "opacity-60"}>
                   <TableCell>
                     <div className="flex items-center gap-3">
                       <LevelAvatar name={user.name} role={user.role} departments={managedBy.get(user.id) ?? []} />
                       <div className="min-w-0">
-                        <span className="block truncate font-medium text-foreground">
+                        <span className="flex items-center gap-2 truncate font-medium text-foreground">
                           {user.name}
+                          {!user.active && <ActiveBadge active={false} />}
                         </span>
                         <span className="block truncate text-xs text-muted-foreground">
                           {user.email}
@@ -225,19 +228,17 @@ async function AdminPeopleList({
                   <TableCell>
                     {balances.get(user.id) && (
                       <BalanceMeters
+                        compact
                         balances={balanceFigures(balances.get(user.id)!)}
                         toRecover={formatToRecover(recoveryCredits.get(user.id) ?? [])}
                       />
                     )}
                   </TableCell>
-                  <TableCell>
-                    <ActiveBadge active={user.active} />
-                  </TableCell>
                 </LinkRow>
               ))}
               {users.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={4} className="text-center text-muted-foreground">
+                  <TableCell colSpan={3} className="text-center text-muted-foreground">
                     {filtered ? "Nessun membro corrisponde alla ricerca." : "Nessun membro del team ancora."}
                   </TableCell>
                 </TableRow>

@@ -19,9 +19,14 @@ const KIND_ORDER: BalanceKind[] = ["ferie", "permesso", "assenze"];
 export function BalanceMeters({
   balances,
   toRecover,
+  compact = false,
   className,
 }: {
   balances: Partial<Record<BalanceKind, BalanceFigures>>;
+  // Elenco Persone: senza le note sotto la barra, così le righe hanno tutte la
+  // stessa altezza (la nota resta nel tooltip del monte, il negativo si vede
+  // dal numero e dalla barra rossi).
+  compact?: boolean;
   // Recuperi da fare non ancora smaltiti, già formattati ("2 gg · 4 h").
   toRecover?: string;
   className?: string;
@@ -29,7 +34,7 @@ export function BalanceMeters({
   return (
     <div className={cn("flex flex-wrap gap-x-8 gap-y-3", className)}>
       {KIND_ORDER.filter((kind) => balances[kind]).map((kind) => (
-        <BalanceMeter key={kind} kind={kind} figures={balances[kind]!} />
+        <BalanceMeter key={kind} kind={kind} figures={balances[kind]!} compact={compact} />
       ))}
       {toRecover && (
         <div>
@@ -46,14 +51,14 @@ export function BalanceMeters({
 // Residuo in evidenza rispetto al riferimento (monte annuale), con una barra
 // di quanto resta. In negativo la barra è rossa e
 // mostra di quanto si è sotto.
-function BalanceMeter({ kind, figures }: { kind: BalanceKind; figures: BalanceFigures }) {
+function BalanceMeter({ kind, figures, compact }: { kind: BalanceKind; figures: BalanceFigures; compact: boolean }) {
   const { label, unit } = BALANCE_KIND_LABELS[kind];
   if (figures.missing) {
     return (
       <div className="w-32">
         <span className="block text-xs text-muted-foreground">{label}</span>
         <span className="block text-base font-semibold text-muted-foreground">—</span>
-        <span className="mt-1 block text-xs text-muted-foreground">Da impostare dalla busta paga</span>
+        {!compact && <span className="mt-1 block text-xs text-muted-foreground">Da impostare dalla busta paga</span>}
       </div>
     );
   }
@@ -88,10 +93,10 @@ function BalanceMeter({ kind, figures }: { kind: BalanceKind; figures: BalanceFi
           style={{ width: `${ratio * 100}%` }}
         />
       </div>
-      {referenceNote && (
+      {referenceNote && !compact && (
         <span className="mt-1 block text-xs text-muted-foreground">{referenceNote}</span>
       )}
-      {negative && (
+      {negative && !compact && (
         <span className="mt-1 block text-xs font-medium text-destructive">In negativo</span>
       )}
     </div>
