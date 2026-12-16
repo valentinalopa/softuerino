@@ -74,7 +74,7 @@ export default async function RichiestePage({
   const ownCredits = recoveryCredits.get(user.id) ?? [];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <h1>Richieste</h1>

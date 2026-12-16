@@ -122,7 +122,7 @@ export function LeaveTypesLegend({ employmentType }: { employmentType: Employmen
             <h3 className="flex items-center gap-2 text-sm font-semibold">
               {group.title}
               {group.key === employmentType && (
-                <span className="rounded-full border px-2 py-0.5 text-xs font-normal text-muted-foreground">
+                <span className="rounded-md border px-2 py-0.5 text-xs font-normal text-muted-foreground">
                   il tuo rapporto
                 </span>
               )}
@@ -135,7 +135,7 @@ export function LeaveTypesLegend({ employmentType }: { employmentType: Employmen
                   <li key={entry.type} className="space-y-1">
                     <span
                       className={cn(
-                        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium",
+                        "inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium",
                         style?.chip
                       )}
                     >

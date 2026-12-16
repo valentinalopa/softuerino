@@ -114,7 +114,7 @@ function CreditItem({ credit, readOnly }: { credit: RecoveryCreditView; readOnly
         <div className="flex shrink-0 flex-col items-end gap-0.5">
           <span
             className={cn(
-              "rounded-full px-2 py-0.5 text-xs font-semibold",
+              "rounded-md px-2 py-0.5 text-xs font-medium",
               TONE_SOFT[STATUS_TONE[credit.status]]
             )}
           >

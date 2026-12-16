@@ -67,7 +67,7 @@ export function MemberBalances({
   // busta paga a sinistra, recuperi e fuori monte a destra. La modifica dei
   // saldi è un'azione del super admin e sta in fondo, separata.
   return (
-    <div className="space-y-10">
+    <div className="space-y-8">
       <section aria-labelledby="saldo" className="space-y-3">
         <SectionTitle id="saldo">{hours ? "Saldo" : `Saldo ${year}`}</SectionTitle>
         <BalanceStrip count={kinds.length + (toRecover ? 1 : 0)}>
@@ -78,7 +78,7 @@ export function MemberBalances({
         </BalanceStrip>
       </section>
 
-      <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2">
         {showPayslip && hours && (
           <section aria-labelledby="busta-paga" className="space-y-3">
             <SectionTitle id="busta-paga">Come nella busta paga</SectionTitle>
@@ -99,7 +99,7 @@ export function MemberBalances({
 
         {/* Con la busta paga, recuperi e fuori monte stanno in colonna a
             destra; senza (partite IVA) si affiancano. */}
-        <div className={cn("grid grid-cols-1 items-start gap-10", !showPayslip && "lg:col-span-2 lg:grid-cols-2")}>
+        <div className={cn("grid grid-cols-1 items-start gap-8", !showPayslip && "lg:col-span-2 lg:grid-cols-2")}>
           <RecoveryCreditsSection userId={userId} credits={recoveryCredits} readOnly={!canEdit} />
 
           <section aria-labelledby="fuori-monte" className="space-y-3">

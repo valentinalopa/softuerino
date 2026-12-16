@@ -38,7 +38,7 @@ export function ReportBody({
   const colors = Object.fromEntries(report.clientTotals.map((t, i) => [t.id, clientColor(t.id, i)]));
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-8">
       <BalanceStrip count={4} columns="grid-cols-2 @4xl:grid-cols-4">
         <BalanceStat
           label={`Ore in ${report.months} mesi`}
@@ -91,7 +91,7 @@ export function ReportBody({
         </div>
       </section>
 
-      <div className={aside ? "grid grid-cols-1 items-start gap-10 lg:grid-cols-2" : "max-w-3xl"}>
+      <div className={aside ? "grid grid-cols-1 items-start gap-8 lg:grid-cols-2" : "max-w-3xl"}>
         <section aria-labelledby="assenze" className="space-y-3">
           <SectionTitle id="assenze">{leaveTitle}</SectionTitle>
           <LeaveStatsChart totals={report.leaveTotals} />

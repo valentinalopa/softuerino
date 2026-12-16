@@ -307,7 +307,7 @@ export function AppSidebar({
                               )}
                             </SidebarMenuButton>
                             {badge > 0 && (
-                              <SidebarMenuBadge className={cn("rounded-full", TONE_SOFT.warning)}>
+                              <SidebarMenuBadge className={cn("rounded-md", TONE_SOFT.warning)}>
                                 {badge}
                               </SidebarMenuBadge>
                             )}

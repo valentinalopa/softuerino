@@ -96,7 +96,7 @@ export default async function RuoliPage({
   const summary = (p: (typeof people)[number]) => levelSummary(p.role, managedBy.get(p.id) ?? []);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div>
         <h1>Ruoli e permessi</h1>
         <p className="text-sm text-muted-foreground">

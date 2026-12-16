@@ -17,7 +17,7 @@ export default async function ProfiloPage() {
   const localPassword = !isOidcConfigured() || user.role === "super_admin";
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div>
         <h1>Profilo</h1>
         <p className="text-sm text-muted-foreground">

@@ -147,7 +147,7 @@ export default async function Home() {
   // da registrare), poi i saldi in un'unica striscia, infine le liste
   // informative senza riquadro, con gli stati vuoti ridotti a una riga.
   return (
-    <div className="space-y-10">
+    <div className="space-y-8">
       <header>
         <p className="text-sm font-medium text-muted-foreground first-letter:uppercase">
           {formatFullDateNoYear(today)}
@@ -327,7 +327,11 @@ function MissingHoursBanner({ missingDays }: { missingDays: Date[] }) {
           <p className="text-sm text-muted-foreground">Il primo è {formatFullDateNoYear(first)}.</p>
         </div>
       </div>
-      <Link href={`/ore?date=${dateKey(first)}`} className={buttonVariants({ size: "sm" })}>
+      {/* Più giorni arretrati: la vista settimana li recupera insieme. */}
+      <Link
+        href={count > 1 ? `/ore?view=week&week=${dateKey(first)}` : `/ore?date=${dateKey(first)}`}
+        className={buttonVariants({ size: "sm" })}
+      >
         Registra le ore
       </Link>
     </div>

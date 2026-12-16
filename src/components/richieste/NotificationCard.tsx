@@ -104,7 +104,7 @@ export function TeamPendingItem({
           </p>
         )}
       </div>
-      <div className="flex items-start gap-1">
+      <div className="flex min-w-0 items-start gap-1">
         <ApproveRejectActions requestId={request.id} version={leaveVersion(request)} />
         {/* Staccato da "Rifiuta": eliminare non è un modo di decidere. */}
         {canDelete && (

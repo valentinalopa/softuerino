@@ -36,7 +36,7 @@ export function UrlSearchInput({ placeholder, param = "q" }: { placeholder: stri
   }
 
   return (
-    <InputGroup className="h-10 w-full sm:max-w-xs">
+    <InputGroup className="w-full sm:max-w-xs">
       <InputGroupAddon>
         <SearchIcon />
       </InputGroupAddon>

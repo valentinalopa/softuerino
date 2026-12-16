@@ -37,7 +37,7 @@ export default async function ReportPage() {
   const exportPeopleOptions = exportPeople.sort((a, b) => Number(b.active) - Number(a.active) || byName(a, b));
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div>
         <h1>Report</h1>
         <p className="text-sm text-muted-foreground">

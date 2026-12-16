@@ -65,21 +65,21 @@ export function BalanceStat({
         {label}
         {negative && <Badge variant="danger">In negativo</Badge>}
       </p>
-      <p className="mt-2 flex items-baseline gap-1.5 tabular-nums">
+      <p className="mt-1.5 flex items-baseline gap-1.5 tabular-nums">
         <span
           className={cn(
-            "text-4xl leading-none font-semibold tracking-tight text-foreground",
+            "text-2xl leading-none font-semibold tracking-tight text-foreground",
             (negative || danger) && TONE_TEXT.danger
           )}
         >
           {value}
         </span>
-        {unit && <span className="text-sm font-medium text-muted-foreground">{unit}</span>}
+        {unit && <span className="text-xs font-medium text-muted-foreground">{unit}</span>}
       </p>
-      {sub && <p className="mt-2 text-xs leading-5 text-muted-foreground">{sub}</p>}
+      {sub && <p className="mt-1.5 text-xs leading-5 text-muted-foreground">{sub}</p>}
     </>
   );
-  const className = "block bg-card p-5";
+  const className = "block bg-card px-4 py-3.5";
   return href ? (
     <Link href={href} className={cn(className, "transition-colors duration-ds hover:bg-subtle")}>
       {body}

@@ -200,7 +200,7 @@ async function ProfiloTab({
   // Profilo come sezioni con titolo invece di tre card impilate: il form ha
   // il suo riquadro, l'eliminazione è separata in fondo con il bordo rosso.
   return (
-    <div className="max-w-3xl space-y-10">
+    <div className="max-w-3xl space-y-8">
       <section aria-labelledby="reparti" className="space-y-3">
         <SectionTitle id="reparti">Reparti</SectionTitle>
         {departments.length > 0 ? (

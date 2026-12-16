@@ -34,7 +34,7 @@ export default async function CalendarioPage({
   const vista: Vista = vistaParam === "presenze" || vistaParam === "team" ? vistaParam : "eventi";
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <h1>Calendario</h1>
