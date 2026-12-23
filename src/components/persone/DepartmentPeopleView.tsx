@@ -84,7 +84,7 @@ export async function DepartmentPeopleView({ user }: { user: { id: string; role:
   const groupNames = [...groups.keys()].sort((a, b) => (a === "Senza reparto" ? 1 : b === "Senza reparto" ? -1 : a.localeCompare(b)));
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Le richieste da approvare stanno in Richieste → Da approvare. */}
       {pending.length > 0 && (
         <Link

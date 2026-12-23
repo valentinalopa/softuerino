@@ -5,7 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 // menu sembrava non fare niente finché la pagina non era pronta.
 export default function Loading() {
   return (
-    <div className="space-y-8" aria-busy="true" aria-label="Caricamento">
+    <div className="space-y-6" aria-busy="true" aria-label="Caricamento">
       <div className="space-y-2">
         <Skeleton className="h-9 w-48" />
         <Skeleton className="h-4 w-80 max-w-full" />

@@ -1,9 +1,13 @@
 "use client";
 
+import { useState } from "react";
+import { SlidersHorizontalIcon } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { UrlSelectFilters } from "@/components/UrlSelectFilters";
+import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
 import { parseTaskSort } from "@/lib/task-sort";
+import { cn } from "@/lib/utils";
 
 const DEFAULT_SORT = "default";
 
@@ -71,11 +75,36 @@ export function TaskFilters({
   // Membri: senza filtro vedono i propri task (vedi la pagina).
   mineByDefault: boolean;
 }) {
+  const searchParams = useSearchParams();
+  const [open, setOpen] = useState(false);
+  const activeCount = ["user", "client", "sort"].filter((param) => searchParams.has(param)).length;
+
+  // Su telefono i menu stanno dietro "Filtri", così i task si vedono subito; il
+  // numero dice quanti sono attivi anche da chiusi.
   // Su mobile i tre menu stanno in una griglia a due colonne di uguale
   // larghezza (persone e clienti sopra, ordinamento sotto) invece di tre
   // righe di larghezze diverse. I contenitori interni spariscono dal layout.
   return (
-    <div className="grid w-full grid-cols-2 gap-3 sm:flex sm:w-auto sm:flex-wrap sm:items-center max-sm:[&>div:first-child]:contents max-sm:[&_.relative]:w-full max-sm:[&_select]:w-full">
+    <>
+    <Button
+      type="button"
+      variant="ghost"
+      size="sm"
+      className="ml-auto sm:hidden"
+      aria-expanded={open}
+      aria-controls="task-filters"
+      onClick={() => setOpen((prev) => !prev)}
+    >
+      <SlidersHorizontalIcon />
+      Filtri{activeCount > 0 && ` (${activeCount})`}
+    </Button>
+    <div
+      id="task-filters"
+      className={cn(
+        "w-full grid-cols-2 gap-3 sm:flex sm:w-auto sm:flex-wrap sm:items-center max-sm:[&>div:first-child]:contents max-sm:[&_.relative]:w-full max-sm:[&_select]:w-full",
+        open ? "grid" : "hidden"
+      )}
+    >
       <UrlSelectFilters
         filters={[
           {
@@ -98,5 +127,6 @@ export function TaskFilters({
       />
       <MobileSortSelect />
     </div>
+    </>
   );
 }

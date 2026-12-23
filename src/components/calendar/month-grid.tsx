@@ -7,7 +7,7 @@ const WEEKDAY_LABELS = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"];
 
 export function MonthGridHeader() {
   return (
-    <div className="grid grid-cols-month border-b border-border-subtle text-2xs font-semibold tracking-label text-muted-foreground uppercase">
+    <div className="grid grid-cols-month border-b border-border-subtle text-xs font-medium text-muted-foreground">
       {WEEKDAY_LABELS.map((d) => (
         <div key={d} className="truncate px-1 py-2.5 md:px-2.5">
           {/* Sul telefono la colonna del weekend è troppo stretta per tre lettere. */}

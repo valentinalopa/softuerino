@@ -7,7 +7,7 @@ import { TONE_SOFT } from "@/lib/tones"
 
 // Colibrì DS · Badge: etichetta di stato non interattiva, sempre su fondo tenue.
 const badgeVariants = cva(
-  "group/badge inline-flex h-5.5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-md border border-transparent px-2 text-xs leading-none font-medium whitespace-nowrap transition-colors focus-visible:ring-4 focus-visible:ring-ring aria-invalid:border-destructive [&>svg]:pointer-events-none [&>svg]:size-3.25!",
+  "group/badge inline-flex h-5.5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border border-transparent px-2 text-xs leading-none font-medium whitespace-nowrap transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive [&>svg]:pointer-events-none [&>svg]:size-3.25!",
   {
     variants: {
       variant: {

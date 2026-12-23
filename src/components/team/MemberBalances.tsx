@@ -67,7 +67,7 @@ export function MemberBalances({
   // busta paga a sinistra, recuperi e fuori monte a destra. La modifica dei
   // saldi è un'azione del super admin e sta in fondo, separata.
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <section aria-labelledby="saldo" className="space-y-3">
         <SectionTitle id="saldo">{hours ? "Saldo" : `Saldo ${year}`}</SectionTitle>
         <BalanceStrip count={kinds.length + (toRecover ? 1 : 0)}>

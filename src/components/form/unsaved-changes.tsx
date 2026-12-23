@@ -43,17 +43,23 @@ export function DiscardChangesDialog({
   open,
   onOpenChange,
   onDiscard,
+  title = "Chiudere senza salvare?",
+  description = "Le modifiche fatte in questo pannello andranno perse.",
+  discardText = "Chiudi senza salvare",
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onDiscard: () => void;
+  title?: string;
+  description?: string;
+  discardText?: string;
 }) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Chiudere senza salvare?</AlertDialogTitle>
-          <AlertDialogDescription>Le modifiche fatte in questo pannello andranno perse.</AlertDialogDescription>
+          <AlertDialogTitle>{title}</AlertDialogTitle>
+          <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Continua a modificare</AlertDialogCancel>
@@ -65,7 +71,7 @@ export function DiscardChangesDialog({
               onDiscard();
             }}
           >
-            Chiudi senza salvare
+            {discardText}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

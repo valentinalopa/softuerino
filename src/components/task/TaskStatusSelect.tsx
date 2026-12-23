@@ -33,7 +33,7 @@ export function TaskStatusSelect({
       <NativeSelect
         aria-label="Stato"
         className={cn(
-          "h-7 rounded-md border-transparent pr-7 pl-2 text-xs font-medium shadow-none md:text-xs",
+          "h-7 rounded-full border-transparent pr-7 pl-2 text-xs font-medium shadow-none md:text-xs",
           TONE_SOFT[TASK_STATUS_TONES[value as TaskStatus] ?? "neutral"]
         )}
         iconClassName="right-2 size-3.5 text-current opacity-70"

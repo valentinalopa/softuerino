@@ -81,6 +81,7 @@ export async function TeamRequestsView({
   return (
     <div className="space-y-4">
       <SegmentedLinkTabs
+        level="secondary"
         items={[
           { key: "in_programma", label: `In programma (${upcomingCount})`, href: viewHref("in_programma"), active: view === "in_programma" },
           { key: "storico", label: "Storico", href: viewHref("storico"), active: view === "storico" },

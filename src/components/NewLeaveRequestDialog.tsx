@@ -121,6 +121,8 @@ export function NewLeaveRequestDialog({
     ? chargeAmount(info, { days, hours: isHourly ? (dayOff ? 0 : (slotHours ?? 0)) : null })
     : 0;
   // Disponibile alla fine della richiesta, con quanto sarà maturato fino ad allora.
+  const today = new Date();
+  const availableToday = info ? availableAt(info, today) : null;
   const lastDay = isHourly ? startDate : endDate;
   const after =
     info && lastDay && requested > 0
@@ -207,6 +209,20 @@ export function NewLeaveRequestDialog({
               />
               {LEAVE_TYPE_HINTS[type] && (
                 <p className="text-xs text-muted-foreground">{LEAVE_TYPE_HINTS[type]}</p>
+              )}
+              {/* Subito, non solo a date scelte: serve per sceglierle. */}
+              {info && availableToday !== null && (
+                <p className="text-sm text-muted-foreground">
+                  Disponibili oggi:{" "}
+                  <span
+                    className={`font-medium tabular-nums ${availableToday < 0 ? "text-destructive" : "text-foreground"}`}
+                  >
+                    {info.unit === "h" && (info.perDay ?? info.maxPerDay)
+                      ? formatHoursAndDays(availableToday, (info.perDay ?? info.maxPerDay)!)
+                      : `${formatAmount(availableToday)} ${info.unit}`}
+                  </span>
+                  <span className="block text-xs">Già tolto quanto approvato, anche nei prossimi mesi.</span>
+                </p>
               )}
             </div>
 

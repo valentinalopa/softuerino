@@ -11,7 +11,7 @@ export default async function AggiornamentiPage() {
   await requireSuperAdmin();
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div>
         <h1>Aggiornamenti</h1>
         <p className="text-sm text-muted-foreground">

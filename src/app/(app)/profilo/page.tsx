@@ -30,7 +30,7 @@ export default async function ProfiloPage() {
 
       {/* Una colonna di sezioni, come le altre pagine: prima chi sei, poi
           cosa puoi modificare. */}
-      <div className="max-w-xl space-y-8">
+      <div className="max-w-xl space-y-6">
         <section aria-labelledby="account" className="space-y-3">
           <SectionTitle id="account">Account</SectionTitle>
           <dl className="divide-y divide-border-subtle text-sm">

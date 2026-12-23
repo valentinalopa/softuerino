@@ -129,7 +129,7 @@ export function LicenseForm({
             .map((d) => (
               <label
                 key={d.id}
-                className="flex cursor-pointer items-center gap-2 rounded-md border border-border px-3 py-1 text-sm has-checked:border-primary-border has-checked:bg-primary-soft"
+                className="flex cursor-pointer items-center gap-2 rounded-full border border-border px-3 py-1 text-sm has-checked:border-primary-border has-checked:bg-primary-soft"
               >
                 <input
                   type="checkbox"

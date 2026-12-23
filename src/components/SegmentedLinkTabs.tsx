@@ -3,8 +3,9 @@ import { cn } from "@/lib/utils";
 
 // DS Tabs: guscio Neutral 100, tab attiva bianca con ombra xs. Raggi e
 // altezza delle Tabs di shadcn (guscio 36px arrotondato lg, schede md).
-// Unico stile di tab dell'app: con link (navigazione) o con pulsanti (stato
-// locale, es. vista del calendario).
+// Con link (navigazione) o con pulsanti (stato locale, es. vista del
+// calendario). Sotto altre tab si usa level="secondary": sottolineate, così si
+// capisce quale fila comanda.
 const TRACK = "flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-lg border border-surface-border bg-muted p-[3px]";
 
 function itemClass(active: boolean) {
@@ -17,19 +18,35 @@ function itemClass(active: boolean) {
   );
 }
 
+const SECONDARY_TRACK = "flex max-w-full gap-5 overflow-x-auto border-b";
+
+function secondaryItemClass(active: boolean) {
+  return cn(
+    // Focus dentro la scheda: il contenitore scorre e taglierebbe l'alone.
+    "border-b-2 pt-1 pb-2 text-sm leading-5 font-medium whitespace-nowrap transition-colors duration-ds ease-ds outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+    active
+      ? "border-primary text-foreground"
+      : "border-transparent text-muted-foreground hover:border-input hover:text-foreground"
+  );
+}
+
 export function SegmentedLinkTabs({
   items,
+  level = "primary",
 }: {
   items: { key: string; label: string; href: string; active: boolean }[];
+  // "secondary": tab dentro una pagina che ha già le sue.
+  level?: "primary" | "secondary";
 }) {
+  const secondary = level === "secondary";
   return (
-    <div className={TRACK}>
+    <div className={secondary ? SECONDARY_TRACK : TRACK}>
       {items.map((item) => (
         <Link
           key={item.key}
           href={item.href}
           aria-current={item.active ? "page" : undefined}
-          className={itemClass(item.active)}
+          className={secondary ? secondaryItemClass(item.active) : itemClass(item.active)}
         >
           {item.label}
         </Link>

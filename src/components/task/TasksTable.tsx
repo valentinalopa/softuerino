@@ -120,7 +120,7 @@ function SortableHead({
         variant="ghost"
         size="xs"
         onClick={() => onSort(sortKey)}
-        className={cn("-ml-2.5 font-semibold tracking-label uppercase", !active && "text-muted-foreground")}
+        className={cn("-ml-2.5 font-medium", !active && "text-muted-foreground")}
       >
         {children}
         <Icon className={cn(!active && "opacity-50")} aria-hidden />

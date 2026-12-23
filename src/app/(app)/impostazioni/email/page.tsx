@@ -20,7 +20,7 @@ export default async function EmailSettingsPage() {
   });
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div>
         <h1>Email</h1>
         <p className="text-sm text-muted-foreground">

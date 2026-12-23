@@ -52,7 +52,8 @@ export function BalanceStat({
   label: React.ReactNode;
   value: string;
   unit?: string;
-  sub?: string;
+  // Più righe: una per informazione.
+  sub?: string | string[];
   href?: string;
   // Saldo sotto zero: numero rosso e badge "In negativo".
   negative?: boolean;
@@ -68,7 +69,7 @@ export function BalanceStat({
       <p className="mt-1.5 flex items-baseline gap-1.5 tabular-nums">
         <span
           className={cn(
-            "text-2xl leading-none font-semibold tracking-tight text-foreground",
+            "font-heading text-2xl leading-none font-semibold tracking-tight text-foreground tabular-nums",
             (negative || danger) && TONE_TEXT.danger
           )}
         >
@@ -76,7 +77,13 @@ export function BalanceStat({
         </span>
         {unit && <span className="text-xs font-medium text-muted-foreground">{unit}</span>}
       </p>
-      {sub && <p className="mt-1.5 text-xs leading-5 text-muted-foreground">{sub}</p>}
+      {sub && (
+        <div className="mt-1.5 text-xs leading-5 text-muted-foreground">
+          {(Array.isArray(sub) ? sub : [sub]).map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+        </div>
+      )}
     </>
   );
   const className = "block bg-card px-4 py-3.5";

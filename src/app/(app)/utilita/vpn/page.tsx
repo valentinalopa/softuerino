@@ -29,7 +29,7 @@ export default async function SecurityPage({ searchParams }: { searchParams: Pro
   const canManage = user.role === "super_admin";
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <h1>Sicurezza</h1>
@@ -74,7 +74,7 @@ async function VpnTab({ canManage }: { canManage: boolean }) {
   })).sort(byName);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <p className="text-sm text-muted-foreground">
         Per raggiungere i servizi aziendali da fuori ufficio: scarica la configurazione della VPN
         che ti serve e segui la guida per il tuo dispositivo. Accedi con utente e password del tuo
