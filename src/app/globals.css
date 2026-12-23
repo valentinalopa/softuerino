@@ -11,8 +11,8 @@
 @theme inline {
   /* Clash Grotesk arriva da next/font in layout.tsx ed è l'unico font: testo,
      UI e titoli. */
-  --font-sans: var(--font-clash), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-heading: var(--font-sans);
+  --font-sans: var(--font-geist), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-heading: var(--font-clash), var(--font-sans);
   --font-serif: var(--font-sans);
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   --color-sidebar-ring: var(--sidebar-ring);
@@ -96,14 +96,11 @@
   --text-4xs: 8px; /* iniziali negli avatar minuscoli */
   --text-4xs--line-height: 10px;
 
-  /* Etichette maiuscole (intestazioni tabella, sezioni sidebar). */
-  --tracking-label: 0.04em;
-
   /* Radii — base 10px (controlli), 14px (card), 20px (superfici), pill */
   --radius-sm: 6px;
   --radius-md: 8px;
   --radius-lg: var(--radius);
-  --radius-xl: 14px;
+  --radius-xl: 12px;
   --radius-2xl: 20px;
   --radius-3xl: 24px;
   --radius-4xl: 999px;
@@ -191,40 +188,40 @@
   --color-indigo-800: #2f2d7a;
   --color-indigo-900: #1b1953;
   --color-indigo-950: #100f40;
-  /* Neutral slate (base 500 #64748A) — unica fonte per neutral/gray/slate */
-  --color-neutral-50: #f8fafc;
-  --color-neutral-100: #f1f5f9;
-  --color-neutral-200: #e2e8f0;
-  --color-neutral-300: #cbd5e0;
-  --color-neutral-400: #94a3b7;
-  --color-neutral-500: #64748a;
-  --color-neutral-600: #475568;
-  --color-neutral-700: #334154;
-  --color-neutral-800: #1e293a;
-  --color-neutral-900: #111826;
-  --color-neutral-950: #0a0f1a;
-  --color-gray-50: #f8fafc;
-  --color-gray-100: #f1f5f9;
-  --color-gray-200: #e2e8f0;
-  --color-gray-300: #cbd5e0;
-  --color-gray-400: #94a3b7;
-  --color-gray-500: #64748a;
-  --color-gray-600: #475568;
-  --color-gray-700: #334154;
-  --color-gray-800: #1e293a;
-  --color-gray-900: #111826;
-  --color-gray-950: #0a0f1a;
-  --color-slate-50: #f8fafc;
-  --color-slate-100: #f1f5f9;
-  --color-slate-200: #e2e8f0;
-  --color-slate-300: #cbd5e0;
-  --color-slate-400: #94a3b7;
-  --color-slate-500: #64748a;
-  --color-slate-600: #475568;
-  --color-slate-700: #334154;
-  --color-slate-800: #1e293a;
-  --color-slate-900: #111826;
-  --color-slate-950: #0a0f1a;
+  /* Neutral zinc (base 500 #71717a), i grigi di shadcn — unica fonte per neutral/gray/slate */
+  --color-neutral-50: #fafafa;
+  --color-neutral-100: #f4f4f5;
+  --color-neutral-200: #e4e4e7;
+  --color-neutral-300: #d4d4d8;
+  --color-neutral-400: #a1a1aa;
+  --color-neutral-500: #71717a;
+  --color-neutral-600: #52525b;
+  --color-neutral-700: #3f3f46;
+  --color-neutral-800: #27272a;
+  --color-neutral-900: #18181b;
+  --color-neutral-950: #09090b;
+  --color-gray-50: #fafafa;
+  --color-gray-100: #f4f4f5;
+  --color-gray-200: #e4e4e7;
+  --color-gray-300: #d4d4d8;
+  --color-gray-400: #a1a1aa;
+  --color-gray-500: #71717a;
+  --color-gray-600: #52525b;
+  --color-gray-700: #3f3f46;
+  --color-gray-800: #27272a;
+  --color-gray-900: #18181b;
+  --color-gray-950: #09090b;
+  --color-slate-50: #fafafa;
+  --color-slate-100: #f4f4f5;
+  --color-slate-200: #e4e4e7;
+  --color-slate-300: #d4d4d8;
+  --color-slate-400: #a1a1aa;
+  --color-slate-500: #71717a;
+  --color-slate-600: #52525b;
+  --color-slate-700: #3f3f46;
+  --color-slate-800: #27272a;
+  --color-slate-900: #18181b;
+  --color-slate-950: #09090b;
   /* Colori del marchio */
   --color-brand-teal: #2e98a5;
   --color-brand-sky: #79b3cf;
@@ -233,33 +230,33 @@
 :root {
   --radius: 10px;
 
-  --background: #f8fafc; /* neutral-50: la pagina, le card bianche ci stanno sopra */
-  --foreground: #111826; /* neutral-900 — text-strong */
-  --subtle: #f8fafc;
+  --background: #fafafa; /* neutral-50: la pagina, le card bianche ci stanno sopra */
+  --foreground: #18181b; /* neutral-900 — text-strong */
+  --subtle: #fafafa;
   --card: #ffffff;
-  --card-foreground: #334154; /* neutral-700 — text-body */
+  --card-foreground: #3f3f46; /* neutral-700 — text-body */
   --popover: #ffffff;
-  --popover-foreground: #334154;
-  --primary: #6d6aef; /* accent-500 */
-  --primary-hover: #5856c8; /* accent-600 */
-  --primary-active: #4442a1; /* accent-700 */
+  --popover-foreground: #3f3f46;
+  --primary: #5856c8; /* accent-600: testo bianco 5,9:1 */
+  --primary-hover: #4442a1; /* accent-700 */
+  --primary-active: #2f2d7a; /* accent-800 */
   --primary-foreground: #ffffff;
   --primary-soft: #f0f0fd; /* accent-50 */
   --primary-soft-hover: #e2e1fc; /* accent-100 */
   --primary-soft-foreground: #4442a1; /* accent-700: testo leggibile sui fondi tenui */
   --secondary: #80dae9; /* secondary aqua 500 */
-  --secondary-foreground: #111826;
-  --muted: #f1f5f9; /* neutral-100 */
-  --muted-foreground: #64748a; /* neutral-500 — text-muted */
+  --secondary-foreground: #18181b;
+  --muted: #f4f4f5; /* neutral-100 */
+  --muted-foreground: #71717a; /* neutral-500 — text-muted */
   --accent: #f0f0fd; /* accent-50: hover/selezione nei menu */
   --accent-foreground: #5856c8;
   --destructive: #ef4444;
   --destructive-foreground: #ffffff;
-  --border: #e2e8f0; /* neutral-200 — border-default */
-  --border-subtle: #f1f5f9; /* neutral-100 */
-  --border-strong: #cbd5e0; /* neutral-300 */
-  --input: #e2e8f0;
-  --ring: #c5c3f9; /* accent-200 — focus-ring */
+  --border: #e4e4e7; /* neutral-200 — border-default */
+  --border-subtle: #f4f4f5; /* neutral-100 */
+  --border-strong: #d4d4d8; /* neutral-300 */
+  --input: #e4e4e7;
+  --ring: #8a88f2; /* accent-400 — focus: bordo pieno, alone al 50% come shadcn */
   /* Colori dei grafici (serie in ordine fisso): indaco del brand, arancio,
      teal, ambra, magenta. Validati con lo script della skill dataviz su
      #ffffff: luminosità, saturazione, distanza tra vicini anche per i
@@ -270,23 +267,23 @@
   --chart-4: #c98500;
   --chart-5: #d55181;
   --sidebar: #ffffff;
-  --sidebar-foreground: #334154;
-  --sidebar-primary: #6d6aef;
+  --sidebar-foreground: #3f3f46;
+  --sidebar-primary: #5856c8;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #f0f0fd;
   --sidebar-accent-foreground: #5856c8;
-  --sidebar-border: #f1f5f9;
-  --sidebar-ring: #c5c3f9;
+  --sidebar-border: #e4e4e7;
+  --sidebar-ring: #8a88f2;
 
   --secondary-hover: #68b8c6; /* aqua-600 */
   --secondary-active: #5196a2; /* aqua-700 */
   --primary-border: #c5c3f9; /* accent-200 — bordo dei pulsanti outline */
   --destructive-hover: #dc2626;
   --destructive-active: #b91c1c;
-  --overlay: rgba(17, 24, 38, 0.45); /* neutral-900 al 45%: sotto dialog e sheet */
+  --overlay: rgba(24, 24, 27, 0.45); /* neutral-900 al 45%: sotto dialog e sheet */
   --input-focus: #8a88f2; /* accent-400 — bordo dei campi a fuoco */
-  --disabled-foreground: #94a3b7; /* neutral-400 */
-  --surface-border: rgba(17, 24, 38, 0.1); /* bordino unico di card, calendari, popup */
+  --disabled-foreground: #a1a1aa; /* neutral-400 */
+  --surface-border: rgba(24, 24, 27, 0.1); /* bordino unico di card, calendari, popup */
 
   --success: #22c55e;
   /* Testi dei toni su fondo tenue: contrasto ≥ 6.4:1 (badge piccoli). */
@@ -305,12 +302,12 @@
   --teal: #2e98a5; /* brand teal */
   --teal-soft: #d8eef1;
   --teal-soft-foreground: #185a62;
-  --neutral-tone: #94a3b7; /* neutral-400 */
-  --neutral-soft: #e2e8f0; /* neutral-200 */
-  --neutral-soft-foreground: #1e293a; /* neutral-800 */
+  --neutral-tone: #a1a1aa; /* neutral-400 */
+  --neutral-soft: #f4f4f5; /* neutral-100: più leggero dei toni colorati */
+  --neutral-soft-foreground: #52525b; /* neutral-600: 7:1 sul fondo */
 
-  --ds-shadow-xs: 0 0 #0000;
-  --ds-shadow-sm: 0 0 #0000;
+  --ds-shadow-xs: 0 1px 2px 0 rgba(24, 24, 27, 0.05);
+  --ds-shadow-sm: 0 1px 3px 0 rgba(24, 24, 27, 0.08), 0 1px 2px -1px rgba(24, 24, 27, 0.08);
   --ds-shadow-md: 0 0 #0000;
   --ds-shadow-lg: 0 0 #0000;
   --ds-shadow-accent: 0 0 #0000;
@@ -319,47 +316,47 @@
 /* Il DS non definisce un tema scuro: questo è derivato dalle stesse scale
    (Neutral 900/800/700 per le superfici, Accent per le azioni). */
 .dark {
-  --background: #0d131e;
-  --foreground: #f1f5f9;
-  --subtle: #172131;
-  --card: #111826;
-  --card-foreground: #cbd5e0;
-  --popover: #1e293a;
-  --popover-foreground: #e2e8f0;
-  --primary: #6d6aef;
-  --primary-hover: #8a88f2;
+  --background: #09090b;
+  --foreground: #f4f4f5;
+  --subtle: #1f1f23;
+  --card: #18181b;
+  --card-foreground: #d4d4d8;
+  --popover: #27272a;
+  --popover-foreground: #e4e4e7;
+  --primary: #5856c8; /* accent-600, come nel tema chiaro */
+  --primary-hover: #6d6aef;
   --primary-active: #a7a6f5;
   --primary-foreground: #ffffff;
   --primary-soft: rgba(109, 106, 239, 0.16);
   --primary-soft-hover: rgba(109, 106, 239, 0.26);
   --primary-soft-foreground: #c5c3f9;
   --secondary: #80dae9;
-  --secondary-foreground: #111826;
-  --muted: #1e293a;
-  --muted-foreground: #94a3b7;
+  --secondary-foreground: #18181b;
+  --muted: #27272a;
+  --muted-foreground: #a1a1aa;
   --accent: rgba(109, 106, 239, 0.16);
   --accent-foreground: #c5c3f9;
   --destructive: #ef4444;
   --destructive-foreground: #ffffff;
-  --border: #334154;
-  --border-subtle: #1e293a;
-  --border-strong: #475568;
-  --input: #334154;
-  --ring: #2f2d7a;
-  /* Stesse tinte, validate sul fondo scuro (#111826). */
+  --border: #3f3f46;
+  --border-subtle: #27272a;
+  --border-strong: #52525b;
+  --input: #3f3f46;
+  --ring: #6d6aef;
+  /* Stesse tinte, validate sul fondo scuro (#18181b). */
   --chart-1: #7b78ee;
   --chart-2: #d95926;
   --chart-3: #1f9aab;
   --chart-4: #c98500;
   --chart-5: #d55181;
-  --sidebar: #111826;
-  --sidebar-foreground: #cbd5e0;
+  --sidebar: #18181b;
+  --sidebar-foreground: #d4d4d8;
   --sidebar-primary: #6d6aef;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: rgba(109, 106, 239, 0.16);
   --sidebar-accent-foreground: #c5c3f9;
-  --sidebar-border: #1e293a;
-  --sidebar-ring: #2f2d7a;
+  --sidebar-border: #27272a;
+  --sidebar-ring: #6d6aef;
 
   --secondary-hover: #99e1ed; /* aqua-400 */
   --secondary-active: #b3e9f2; /* aqua-300 */
@@ -368,8 +365,8 @@
   --destructive-active: #fca5a5;
   --overlay: rgba(0, 0, 0, 0.55);
   --input-focus: #8a88f2;
-  --disabled-foreground: #64748a; /* neutral-500 */
-  --surface-border: rgba(241, 245, 249, 0.1);
+  --disabled-foreground: #71717a; /* neutral-500 */
+  --surface-border: rgba(244, 244, 245, 0.1);
 
   --success: #22c55e;
   --success-soft: rgba(34, 197, 94, 0.18);
@@ -387,9 +384,9 @@
   --teal: #2e98a5;
   --teal-soft: rgba(46, 152, 165, 0.22);
   --teal-soft-foreground: #a6e0e7;
-  --neutral-tone: #64748a; /* neutral-500 */
-  --neutral-soft: #1e293a; /* neutral-800 */
-  --neutral-soft-foreground: #cbd5e0; /* neutral-300 */
+  --neutral-tone: #71717a; /* neutral-500 */
+  --neutral-soft: #27272a; /* neutral-800 */
+  --neutral-soft-foreground: #d4d4d8; /* neutral-300 */
 
   --ds-shadow-xs: 0 0 #0000;
   --ds-shadow-sm: 0 0 #0000;
@@ -408,22 +405,23 @@
   html {
     @apply font-sans;
   }
-  /* Titoli in Clash Grotesk: h1 = titolo di pagina, h2 = titolo di sezione. */
+  /* Titoli in Clash Grotesk (font-heading): h1 = titolo di pagina, h2 = titolo di sezione. */
   h1 {
-    @apply font-heading text-2xl leading-8 font-semibold tracking-tight text-foreground;
+    @apply font-heading text-xl leading-7 font-semibold tracking-tight text-foreground;
   }
   h2 {
-    @apply font-heading text-lg leading-7 font-semibold text-foreground;
+    @apply font-heading text-base leading-6 font-semibold text-foreground;
   }
 }
 
 /* Superficie standard (card, calendari, liste in riquadro): stesso bordino
-   e raggio ovunque, senza ombra. Card la usa già; per i riquadri costruiti a mano
+   e raggio ovunque, con l'ombra appena accennata di shadcn (niente nel tema scuro). Card la usa già; per i riquadri costruiti a mano
    basta la classe `surface`. */
 @utility surface {
   border-radius: var(--radius-xl);
   border: 1px solid var(--surface-border);
   background-color: var(--card);
+  box-shadow: var(--ds-shadow-xs);
 }
 
 /* Griglia dei calendari a mese (eventi, presenze): sabato e domenica più

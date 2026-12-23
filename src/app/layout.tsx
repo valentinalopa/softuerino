@@ -3,7 +3,17 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { THEME_BOOTSTRAP_SCRIPT } from "@/lib/theme";
 
-// Colibrì DS: Clash Grotesk ovunque, titoli compresi (variabile, pesi 200–700).
+// Clash Grotesk solo per titoli e numeri grandi; il testo è in Geist, più
+// leggibile nelle misure piccole (tabelle, campi, menu).
+const geist = localFont({
+  src: [
+    { path: "./fonts/Geist-Latin.woff2", weight: "100 900" },
+    { path: "./fonts/Geist-LatinExt.woff2", weight: "100 900" },
+  ],
+  variable: "--font-geist",
+  display: "swap",
+});
+
 const clashGrotesk = localFont({
   src: "./fonts/ClashGrotesk-Variable.woff2",
   weight: "200 700",
@@ -25,8 +35,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f8fafc" },
-    { media: "(prefers-color-scheme: dark)", color: "#0d131e" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#09090b" },
   ],
 };
 
@@ -38,7 +48,7 @@ export default function RootLayout({
   return (
     <html
       lang="it"
-      className={`${clashGrotesk.variable} h-full antialiased`}
+      className={`${geist.variable} ${clashGrotesk.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>

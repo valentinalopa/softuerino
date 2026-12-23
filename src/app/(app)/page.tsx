@@ -147,7 +147,7 @@ export default async function Home() {
   // da registrare), poi i saldi in un'unica striscia, infine le liste
   // informative senza riquadro, con gli stati vuoti ridotti a una riga.
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <header>
         <p className="text-sm font-medium text-muted-foreground first-letter:uppercase">
           {formatFullDateNoYear(today)}
@@ -315,7 +315,7 @@ function MissingHoursBanner({ missingDays }: { missingDays: Date[] }) {
   const first = missingDays[0];
   const count = missingDays.length;
   return (
-    <div className="surface flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-l-4 border-l-danger p-4">
+    <div className="surface flex flex-wrap items-center justify-between gap-x-4 gap-y-3 p-4">
       <div className="flex items-center gap-3">
         <span className={cn("flex size-7 shrink-0 items-center justify-center rounded-full", TONE_SOFT.danger)}>
           <Timer className="size-4" aria-hidden />
@@ -348,7 +348,7 @@ function HourStat({
   label: string;
   value: number | null;
   dailyHours: number;
-  sub: string;
+  sub: string | string[];
 }) {
   return (
     <BalanceStat

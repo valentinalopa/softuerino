@@ -38,7 +38,7 @@ export function ReportBody({
   const colors = Object.fromEntries(report.clientTotals.map((t, i) => [t.id, clientColor(t.id, i)]));
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <BalanceStrip count={4} columns="grid-cols-2 @4xl:grid-cols-4">
         <BalanceStat
           label={`Ore in ${report.months} mesi`}

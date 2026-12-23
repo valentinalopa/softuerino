@@ -62,7 +62,7 @@ export function MonthView({
               className={cn(
                 monthCellClass(day, "min-h-[104px]"),
                 "cursor-pointer text-left transition-colors duration-ds hover:bg-subtle",
-                closure && "bg-neutral-soft/40",
+                closure && "bg-muted dark:bg-neutral-soft/40",
               )}
             >
               <MonthDayNumber day={day} inMonth={inMonth} isToday={isToday} />

@@ -41,6 +41,7 @@ export async function OreLogSection({
   canEdit,
   basePath,
   params,
+  nested = false,
 }: {
   userId: string;
   // Chi può modificare una giornata già registrata (solo admin).
@@ -48,12 +49,15 @@ export async function OreLogSection({
   // Pagina che ospita la sezione (es. "/ore" o "/team/abc?tab=ore").
   basePath: string;
   params: OreLogParams;
+  // Nella scheda membro, sotto le tab della scheda.
+  nested?: boolean;
 }) {
   const view = params.view === "summary" || params.view === "week" ? params.view : "day";
 
   return (
     <div className="space-y-4">
       <SegmentedLinkTabs
+        level={nested ? "secondary" : "primary"}
         items={[
           {
             key: "day",

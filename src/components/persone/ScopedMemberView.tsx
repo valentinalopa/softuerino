@@ -94,7 +94,7 @@ export async function ScopedMemberView({
         />
       )}
       {tab === "ore" && (
-        <OreLogSection userId={member.id} canEdit={false} basePath={`${basePath}?tab=ore`} params={oreParams} />
+        <OreLogSection nested userId={member.id} canEdit={false} basePath={`${basePath}?tab=ore`} params={oreParams} />
       )}
       {tab === "richieste" && <RichiesteTab memberId={member.id} canApprove={canApprove} viewer={user} />}
       {tab === "saldi" && (

@@ -34,7 +34,7 @@ export function LeaveStatsChart({ totals }: { totals: LeaveTotals }) {
 function Group({ title, rows }: { title: string; rows: Row[] }) {
   return (
     <div>
-      <p className="text-2xs font-medium tracking-label text-muted-foreground uppercase">{title}</p>
+      <p className="text-xs font-medium text-muted-foreground">{title}</p>
       <dl className="mt-1 divide-y divide-border-subtle text-sm">
         {rows.map((row) => (
           <div key={row.label} className="flex items-center justify-between gap-3 py-2">

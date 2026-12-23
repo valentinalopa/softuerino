@@ -153,6 +153,7 @@ export default async function RuoliPage({
           selected && (
             <>
               <SegmentedLinkTabs
+                level="secondary"
                 items={departments.map((d) => ({
                   key: d.id,
                   label: d.permissions ? `${d.name} ●` : d.name,

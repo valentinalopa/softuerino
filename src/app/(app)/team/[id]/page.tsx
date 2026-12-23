@@ -136,6 +136,7 @@ export default async function TeamMemberPage({
 
       {tab === "ore" && (
         <OreLogSection
+          nested
           userId={member.id}
           canEdit
           basePath={`${basePath}?tab=ore`}
@@ -200,7 +201,7 @@ async function ProfiloTab({
   // Profilo come sezioni con titolo invece di tre card impilate: il form ha
   // il suo riquadro, l'eliminazione è separata in fondo con il bordo rosso.
   return (
-    <div className="max-w-3xl space-y-8">
+    <div className="max-w-3xl space-y-6">
       <section aria-labelledby="reparti" className="space-y-3">
         <SectionTitle id="reparti">Reparti</SectionTitle>
         {departments.length > 0 ? (

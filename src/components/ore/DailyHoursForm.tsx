@@ -15,6 +15,7 @@ import {
 import { ChevronDownIcon, CopyIcon, SearchIcon, XIcon } from "lucide-react";
 import { cn, normalizeSearch } from "@/lib/utils";
 import { formatHours } from "@/lib/ore-utils";
+import { LeavePageGuard } from "@/components/form/leave-page-guard";
 import { submitKeepingValues } from "@/components/form/submit-keeping-values";
 import { unexpectedErrorMessage } from "@/lib/action-error";
 import { toast } from "@/lib/toast";
@@ -99,9 +100,11 @@ export function DailyHoursForm({
     (sum, value) => sum + (Number(value) || 0),
     0
   );
+  const dirty = clients.some((c) => (Number(hours[c.id]) || 0) !== (existingHours[c.id] ?? 0));
 
   return (
     <form onSubmit={submitKeepingValues(handleSubmit)} className="space-y-3">
+      <LeavePageGuard dirty={dirty} description="Le ore scritte per questa giornata andranno perse." />
       <input type="hidden" name="date" value={dateValue} />
       <input type="hidden" name="userId" value={userId} />
       {copyable.length > 0 && total === 0 && (
@@ -157,7 +160,7 @@ export function DailyHoursForm({
             ) : (
               <p
                 key={group.label}
-                className="bg-muted/40 px-4 py-1.5 text-2xs font-semibold tracking-label text-muted-foreground uppercase"
+                className="bg-muted/40 px-4 py-1.5 text-xs font-medium text-muted-foreground"
               >
                 {group.label}
               </p>
@@ -170,11 +173,11 @@ export function DailyHoursForm({
             <div
               key={client.id}
               className={cn(
-                "flex items-center justify-between gap-3 px-4 py-3",
+                "flex items-center justify-between gap-3 px-4 py-2",
                 (!matches(client.name) || (othersCollapsed && !recent.has(client.id))) && "hidden"
               )}
             >
-              <label htmlFor={`hours-${client.id}`} className="font-medium">
+              <label htmlFor={`hours-${client.id}`} className="text-sm font-medium">
                 {client.name}
               </label>
               <div className="flex items-center gap-2">
@@ -188,7 +191,7 @@ export function DailyHoursForm({
                   min="0"
                   step="0.25"
                   placeholder="0"
-                  className="w-24 text-right"
+                  className="h-8 w-24 text-right"
                   value={hours[client.id]}
                   onChange={(e) =>
                     setHours((prev) => ({ ...prev, [client.id]: e.target.value }))
@@ -225,7 +228,7 @@ export function DailyHoursForm({
               Annulla
             </Link>
           )}
-          <Button type="submit" disabled={clients.length === 0}>
+          <Button type="submit" disabled={!dirty}>
             Salva
           </Button>
         </div>

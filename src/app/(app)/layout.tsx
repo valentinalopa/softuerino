@@ -87,7 +87,7 @@ export default async function AppLayout({
             homeHref={HOME_PATH}
             pendingCount={teamPendingCount + repartoPendingCount}
           />
-          <div className="min-w-0 flex-1 overflow-x-clip px-4 py-5 sm:px-6 sm:py-6 md:px-8">
+          <div className="min-w-0 flex-1 overflow-x-clip px-4 py-4 sm:px-6 sm:py-5 md:px-6">
             {/* Il tetto evita righe chilometriche sugli schermi enormi. */}
             <div className="mx-auto w-full max-w-screen-2xl">{children}</div>
           </div>

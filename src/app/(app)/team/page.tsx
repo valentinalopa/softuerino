@@ -134,7 +134,7 @@ async function AdminPeopleList({
   ]);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-3">
         <UrlSearchInput placeholder="Cerca per nome o email…" />
         <UrlSelectFilters

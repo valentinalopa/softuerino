@@ -9,7 +9,7 @@ export default async function ImportaPage() {
   await requireSuperAdmin();
 
   return (
-    <div className="max-w-3xl space-y-8">
+    <div className="max-w-3xl space-y-6">
       <div>
         <h1>Importa dati</h1>
         <p className="text-sm text-muted-foreground">

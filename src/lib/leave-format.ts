@@ -134,17 +134,23 @@ export function formatHoursAndDays(hours: number, dailyHours: number) {
   return `${formatAmount(hours)} h · ${formatAmount(hoursAsDays(hours, dailyHours))} gg`;
 }
 
-// Dettaglio di un saldo in ore sotto il residuo: quanto matura e le ore già
-// approvate nei giorni che devono venire (anche in giorni).
+// Dettaglio di un saldo in ore sotto il residuo, una riga per informazione: le
+// ore già approvate nei giorni che devono venire con quanto resta tolte quelle
+// (lo stesso numero di "Nuova richiesta"), e quanto matura.
 export function hourBalanceDetail(
   balance: { remaining: number; perMonth: number; planned: number },
   dailyHours: number
 ) {
-  const parts = [`+${formatAmount(balance.perMonth)} h a fine mese`];
+  const lines = [];
   if (balance.planned > 0) {
-    parts.push(`${formatHoursAndDays(balance.planned, dailyHours)} già approvate più avanti`);
+    const left = Math.round((balance.remaining - balance.planned) * 100) / 100;
+    lines.push(
+      `Già approvate: ${formatHoursAndDays(balance.planned, dailyHours)}`,
+      `Resta da chiedere: ${formatAmount(left)} h`
+    );
   }
-  return parts.join(" · ");
+  lines.push(`A fine mese: +${formatAmount(balance.perMonth)} h`);
+  return lines;
 }
 
 export const MISSING_BALANCE_TEXT = "Da impostare dalla busta paga (super admin)";

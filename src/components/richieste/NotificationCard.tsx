@@ -19,7 +19,7 @@ export function NotificationCard({
   children: React.ReactNode;
 }) {
   return (
-    <Card size="sm" className="gap-3 border-l-4 border-l-warning">
+    <Card size="sm" className="gap-3">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
           <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-warning-soft text-warning-soft-foreground">

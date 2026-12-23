@@ -50,7 +50,7 @@ function Department({ node }: { node: OrgNode }) {
       {node.children.map((child) => (
         <section key={child.id} className="space-y-3 border-l-2 border-border-subtle pl-4">
           <div>
-            <p className="text-xs font-semibold tracking-label text-muted-foreground uppercase">
+            <p className="text-xs font-medium text-muted-foreground">
               Fa capo a {node.name}
             </p>
             <h3 className="text-base font-semibold text-foreground">{child.name}</h3>

@@ -4,6 +4,8 @@ import { Fragment, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronDownIcon } from "lucide-react";
 import { saveWeekTimeEntries } from "@/lib/actions";
+import { LeavePageGuard } from "@/components/form/leave-page-guard";
+import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formatHours } from "@/lib/ore-utils";
@@ -54,6 +56,15 @@ export function WeeklyHoursForm({
   const recentClients = clients.filter((c) => recent.has(c.id) || withHours.has(c.id));
   const otherClients = clients.filter((c) => !recent.has(c.id) && !withHours.has(c.id));
   const [showOthers, setShowOthers] = useState(recentClients.length === 0);
+
+  // Su telefono si compila un giorno alla volta: si parte dal primo da fare.
+  const [dayKey, setDayKey] = useState(
+    () => (days.find((d) => d.editable && d.note === "Da fare") ?? days.find((d) => d.isToday) ?? days[0]).key
+  );
+  const day = days.find((d) => d.key === dayKey) ?? days[0];
+
+  const setHour = (key: string, clientId: string, value: string) =>
+    setHours((prev) => ({ ...prev, [key]: { ...prev[key], [clientId]: value } }));
 
   const dayTotal = (key: string) =>
     Object.values(hours[key] ?? {}).reduce((sum, v) => sum + (Number(v) || 0), 0);
@@ -109,9 +120,7 @@ export function WeeklyHoursForm({
                   placeholder="–"
                   aria-label={`${client.name}, ${d.weekday} ${d.dayNumber}`}
                   value={value}
-                  onChange={(e) =>
-                    setHours((prev) => ({ ...prev, [d.key]: { ...prev[d.key], [client.id]: e.target.value } }))
-                  }
+                  onChange={(e) => setHour(d.key, client.id, e.target.value)}
                   className="h-8 w-full min-w-9 rounded-md border border-input bg-transparent px-1.5 text-center text-base tabular-nums outline-none transition-colors placeholder:text-muted-foreground/60 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                 />
               ) : (
@@ -128,7 +137,80 @@ export function WeeklyHoursForm({
 
   return (
     <div className="space-y-3">
-      <div className="surface overflow-x-auto">
+      <LeavePageGuard dirty={dirtyDays.length > 0} description="Le ore scritte per questa settimana andranno perse." />
+      {/* Telefono: cinque giorni in riga e i clienti di quello scelto. Le ore
+          scritte negli altri giorni restano, il salvataggio è uno solo. */}
+      <div className="space-y-3 sm:hidden">
+        <div className="surface grid grid-cols-5 gap-1 p-1" role="group" aria-label="Giorno">
+          {days.map((d) => {
+            const total = dayTotal(d.key);
+            const selected = d.key === day.key;
+            return (
+              <button
+                key={d.key}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => setDayKey(d.key)}
+                className={cn(
+                  "flex min-w-0 flex-col items-center rounded-lg px-0.5 py-1.5 transition-colors duration-ds outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                  selected ? "bg-primary-soft text-primary-soft-foreground" : "hover:bg-muted"
+                )}
+              >
+                <span className={cn("text-2xs", !selected && "text-muted-foreground")}>{d.isToday ? "Oggi" : d.weekday}</span>
+                <span className="text-base font-semibold tabular-nums">{d.dayNumber}</span>
+                <span className={cn("h-4 max-w-full truncate text-2xs", !selected && "text-muted-foreground")}>
+                  {total > 0 ? `${formatHours(total)} h` : (d.note ?? "")}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="surface divide-y overflow-hidden">
+          {[...recentClients, ...(showOthers ? otherClients : [])].map((client) => {
+            const value = hours[day.key][client.id];
+            const id = `week-${day.key}-${client.id}`;
+            return (
+              <div key={client.id} className="flex items-center justify-between gap-3 px-4 py-2">
+                <label htmlFor={day.editable ? id : undefined} className="min-w-0 text-sm font-medium">
+                  {client.name}
+                </label>
+                {day.editable ? (
+                  <Input
+                    id={id}
+                    type="number"
+                    inputMode="decimal"
+                    min="0"
+                    step="0.25"
+                    placeholder="0"
+                    className="w-24 shrink-0 text-right"
+                    value={value}
+                    onChange={(e) => setHour(day.key, client.id, e.target.value)}
+                  />
+                ) : (
+                  <span className="flex h-9 items-center text-sm text-muted-foreground tabular-nums">
+                    {value ? `${formatHours(Number(value))} h` : "–"}
+                  </span>
+                )}
+              </div>
+            );
+          })}
+          {otherClients.length > 0 && !showOthers && (
+            <button
+              type="button"
+              onClick={() => setShowOthers(true)}
+              className="flex w-full items-center justify-between bg-muted/40 px-4 py-2.5 text-left text-sm text-muted-foreground transition-colors duration-ds hover:bg-muted hover:text-foreground"
+            >
+              Mostra gli altri {otherClients.length} clienti
+              <ChevronDownIcon className="size-4" aria-hidden />
+            </button>
+          )}
+          {clients.length === 0 && (
+            <p className="px-4 py-6 text-center text-sm text-muted-foreground">Nessun cliente attivo su cui loggare.</p>
+          )}
+        </div>
+      </div>
+
+      <div className="hidden surface overflow-x-auto sm:block">
         <table className="w-full border-collapse text-sm">
           <thead>
             <tr>
@@ -137,7 +219,7 @@ export function WeeklyHoursForm({
               </th>
               {days.map((d) => (
                 <th key={d.key} scope="col" className={cn("w-[12%] px-1 py-2 text-center font-normal", !d.editable && "bg-muted/30")}>
-                  <span className="block text-2xs tracking-label text-muted-foreground uppercase">{d.weekday}</span>
+                  <span className="block text-xs text-muted-foreground">{d.weekday}</span>
                   <span
                     className={cn(
                       "mx-auto mt-0.5 flex size-7 items-center justify-center rounded-full text-sm font-semibold tabular-nums",

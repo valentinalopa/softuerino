@@ -272,6 +272,7 @@ async function MyRequestsView({
       <section aria-labelledby="le-mie-richieste" className="space-y-3">
         <SectionTitle id="le-mie-richieste">Le mie richieste</SectionTitle>
         <SegmentedLinkTabs
+          level="secondary"
           items={[
             {
               key: "upcoming",
