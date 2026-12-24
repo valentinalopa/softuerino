@@ -98,7 +98,7 @@ function CreditItem({ credit, readOnly }: { credit: RecoveryCreditView; readOnly
   return (
     <li
       className={cn(
-        "space-y-2 rounded-lg border border-surface-border p-3",
+        "surface space-y-2 p-4",
         pending && "opacity-60"
       )}
     >

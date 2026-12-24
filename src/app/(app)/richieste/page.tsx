@@ -67,9 +67,15 @@ export default async function RichiestePage({
   const vista: Vista =
     params.vista === "da-approvare" && canApprove ? "da-approvare" : params.vista === "team" && isAdmin ? "team" : "mie";
 
-  const [balance, recoveryCredits] = await Promise.all([
+  const [balance, recoveryCredits, people] = await Promise.all([
     getLeaveBalance(user.id, user.employmentType as EmploymentType),
     getRecoveryCreditsForUsers([user.id]),
+    // Chi si può taggare nella nota: tutti tranne sé stessi.
+    prisma.user.findMany({
+      where: { active: true, id: { not: user.id } },
+      orderBy: { name: "asc" },
+      select: { id: true, name: true },
+    }),
   ]);
   const ownCredits = recoveryCredits.get(user.id) ?? [];
 
@@ -90,6 +96,7 @@ export default async function RichiestePage({
           employmentType={user.employmentType as EmploymentType}
           charges={balance.charges}
           recoveryCredits={toOpenRecoveryCredits(ownCredits)}
+          people={people}
         />
       </div>
 
@@ -118,6 +125,7 @@ export default async function RichiestePage({
           range={params.range === "past" ? "past" : "upcoming"}
           balance={balance}
           ownCredits={ownCredits}
+          people={people}
         />
       )}
       {vista === "da-approvare" &&
@@ -170,11 +178,13 @@ async function MyRequestsView({
   range,
   balance,
   ownCredits,
+  people,
 }: {
   user: Viewer;
   range: Range;
   balance: Awaited<ReturnType<typeof getLeaveBalance>>;
   ownCredits: RecoveryCreditView[];
+  people: { id: string; name: string }[];
 }) {
   // endDate è salvato a mezzanotte dell'ultimo giorno (incluso): confrontare con
   // l'inizio di oggi, non con l'ora corrente, altrimenti una richiesta risulta
@@ -297,6 +307,7 @@ async function MyRequestsView({
                 employmentType: user.employmentType as EmploymentType,
                 charges: balance.charges,
                 recoveryCredits: toOpenRecoveryCredits(ownCredits),
+                people,
               }}
               emptyMessage={
                 range === "upcoming" ? "Nessuna richiesta in programma. Per ferie, permessi o assenze usa «Nuova richiesta»." : "Nessuna richiesta conclusa."
@@ -309,11 +320,11 @@ async function MyRequestsView({
       {balance.kind === "dipendente" && balance.startMonth && balance.ferie && balance.permesso && (
         <section aria-labelledby="busta-paga" className="space-y-3">
           <SectionTitle id="busta-paga">Come nella busta paga</SectionTitle>
-          <p className="text-sm text-muted-foreground">
-            Ore (e giorni), partendo dall&apos;ultima busta inserita. Un giorno vale{" "}
-            {formatAmount(balance.dailyHours)} ore.
-          </p>
           <div className="surface max-w-2xl px-5 py-2">
+            <p className="py-2 text-sm text-muted-foreground">
+              Ore (e giorni), partendo dall&apos;ultima busta inserita. Un giorno vale{" "}
+              {formatAmount(balance.dailyHours)} ore.
+            </p>
             <PayslipComparison
               startMonth={balance.startMonth}
               ferie={balance.ferie}

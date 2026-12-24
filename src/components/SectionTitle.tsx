@@ -37,7 +37,8 @@ export function SectionTitle({
   );
 }
 
-// Stato vuoto: una riga, non un riquadro.
+// Stato vuoto di una sezione: una riga dentro lo stesso riquadro che avrebbe il
+// contenuto, così il testo non resta sospeso sullo sfondo della pagina.
 export function EmptyLine({ children }: { children: React.ReactNode }) {
-  return <p className="text-sm text-muted-foreground">{children}</p>;
+  return <p className="surface px-4 py-3 text-sm text-muted-foreground">{children}</p>;
 }

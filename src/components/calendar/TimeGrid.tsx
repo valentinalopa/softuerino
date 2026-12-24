@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ChevronUp } from "lucide-react";
+import { useNow } from "@/hooks/use-now";
 import { cn } from "@/lib/utils";
 import {
   eventTouchesDay,
@@ -33,6 +34,10 @@ export function TimeGrid({
   const scrollRef = useRef<HTMLDivElement>(null);
   const [showEarly, setShowEarly] = useState(false);
   const today = new Date();
+  const now = useNow();
+  // Un solo giorno: c'è spazio per orario, titolo e luogo di ogni evento.
+  const singleDay = days.length === 1 ? days[0] : null;
+  const dayCount = singleDay ? events.filter((e) => eventTouchesDay(e, singleDay)).length : 0;
 
   // Punto di partenza della vista: le 07:00, oppure il primo evento che inizia
   // prima (anche quello iniziato il giorno prima e ancora in corso: nella
@@ -62,28 +67,39 @@ export function TimeGrid({
 
   return (
     <div className="overflow-hidden surface">
-      <div
-        className="grid border-b bg-muted/40 text-xs"
-        style={{ gridTemplateColumns: columns }}
-      >
-        <div />
-        {days.map((day) => (
-          <div
-            key={day.toISOString()}
-            className="border-l px-2 py-2 text-center"
-          >
-            <div className="text-muted-foreground">{shortDayLabel(day)}</div>
+      {/* Il giorno è già nel titolo della pagina: qui si dice cosa c'è. */}
+      {singleDay ? (
+        <p className="border-b bg-muted/40 px-4 py-2.5 text-sm font-medium">
+          {dayCount === 0
+            ? "Nessun evento in programma"
+            : dayCount === 1
+              ? "1 evento in programma"
+              : `${dayCount} eventi in programma`}
+        </p>
+      ) : (
+        <div
+          className="grid border-b bg-muted/40 text-xs"
+          style={{ gridTemplateColumns: columns }}
+        >
+          <div />
+          {days.map((day) => (
             <div
-              className={cn(
-                "mx-auto mt-0.5 flex size-6 items-center justify-center rounded-full font-medium",
-                isSameDay(day, today) && "bg-primary text-primary-foreground"
-              )}
+              key={day.toISOString()}
+              className="border-l px-2 py-2 text-center"
             >
-              {day.getDate()}
+              <div className="text-muted-foreground">{shortDayLabel(day)}</div>
+              <div
+                className={cn(
+                  "mx-auto mt-0.5 flex size-6 items-center justify-center rounded-full font-medium",
+                  isSameDay(day, today) && "bg-primary text-primary-foreground"
+                )}
+              >
+                {day.getDate()}
+              </div>
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
 
       {hiddenHours > 0 && (
         <button
@@ -133,6 +149,27 @@ export function TimeGrid({
                     style={{ top: h * HOUR_HEIGHT }}
                   />
                 ))}
+                {/* Oggi: le ore già passate sono velate e una linea segna adesso. */}
+                {now && isSameDay(day, now) && (
+                  <>
+                    <div
+                      className="absolute inset-x-0 top-0 bg-muted/60"
+                      style={{ height: (minutesFromMidnight(now) / 60) * HOUR_HEIGHT }}
+                      aria-hidden
+                    />
+                    <div
+                      className="pointer-events-none absolute inset-x-0 z-20 border-t-2 border-danger"
+                      style={{ top: (minutesFromMidnight(now) / 60) * HOUR_HEIGHT - 1 }}
+                    >
+                      <span className="absolute -top-[5px] -left-1 size-2 rounded-full bg-danger" aria-hidden />
+                      {singleDay && (
+                        <span className="absolute right-2 bottom-1 rounded-full bg-danger-soft px-2 py-0.5 text-2xs font-medium text-danger-soft-foreground">
+                          Adesso, {formatTime(now)}
+                        </span>
+                      )}
+                    </div>
+                  </>
+                )}
                 {positioned.map(({ event, col, totalCols }) => {
                   // Eventi multi-giorno: nei giorni successivi al primo il
                   // blocco parte da mezzanotte; nell'ultimo finisce all'ora di
@@ -147,6 +184,12 @@ export function TimeGrid({
                   const height = Math.max(((end - start) / 60) * HOUR_HEIGHT, 20);
                   const width = 100 / totalCols;
                   const style = eventTypeStyle(event.type);
+                  // Sotto i 40px due righe non ci stanno: orario e titolo
+                  // affiancati, altrimenti l'orario resta tagliato.
+                  const oneLine = height < 40;
+                  const time = singleDay
+                    ? `${formatTime(event.startAt)} – ${formatTime(event.endAt)}`
+                    : formatTime(event.startAt);
 
                   return (
                     // Contenitore opaco (bg-card) sopra le linee delle ore: la
@@ -166,14 +209,17 @@ export function TimeGrid({
                         type="button"
                         onClick={() => onSelectEvent(event)}
                         className={cn(
-                          "block size-full overflow-hidden rounded-sm border px-1.5 py-0.5 text-left text-2xs leading-tight",
+                          "flex size-full overflow-hidden rounded-sm border text-left leading-tight",
+                          singleDay ? "px-2.5 text-xs" : "px-1.5 text-2xs",
+                          oneLine ? "items-center gap-1.5" : "flex-col gap-0.5 py-1",
                           style.chip
                         )}
                       >
-                        <span className="font-medium">{event.title}</span>
-                        <span className="block text-3xs opacity-80">
-                          {formatTime(event.startAt)}
-                        </span>
+                        <span className={cn("shrink-0 opacity-80", !singleDay && "text-3xs")}>{time}</span>
+                        <span className={cn("min-w-0 font-medium", oneLine && "truncate")}>{event.title}</span>
+                        {singleDay && event.location && (
+                          <span className="min-w-0 truncate opacity-80">{event.location}</span>
+                        )}
                       </button>
                     </div>
                   );

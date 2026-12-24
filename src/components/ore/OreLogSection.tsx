@@ -221,7 +221,7 @@ async function WeekView({
         recentClientIds={recentEntries.map((e) => e.clientId)}
         existingHours={existingHours}
       />
-      <p className="text-sm text-muted-foreground">
+      <p className="surface px-4 py-3 text-sm text-muted-foreground">
         {canEdit
           ? "Weekend e giornate non lavorate si segnano dalla vista giornaliera."
           : "Le giornate già registrate sono in sola lettura. Weekend e giornate non lavorate si segnano dalla vista giornaliera."}
@@ -448,18 +448,18 @@ async function DailyView({
             />
           )}
           {!alreadyLogged && restLabel && !selectedNotWorked && (
-            <p className="text-sm text-muted-foreground">
+            <p className="surface px-4 py-3 text-sm text-muted-foreground">
               Giornata da non registrare: se si è lavorato comunque, le ore si possono segnare qui.
             </p>
           )}
           {hourlyLeave && (
-            <p className="text-sm text-muted-foreground">
+            <p className="surface px-4 py-3 text-sm text-muted-foreground">
               {LEAVE_TYPE_LABELS[hourlyLeave.type]} {formatHourlySlot(hourlyLeave)}: vanno registrate
               le ore lavorate nel resto della giornata.
             </p>
           )}
           {editing && (
-            <p className="text-sm text-muted-foreground">
+            <p className="surface px-4 py-3 text-sm text-muted-foreground">
               Azzera tutte le ore e salva per eliminare l&apos;intera giornata.
             </p>
           )}
@@ -521,7 +521,7 @@ function StripLegend() {
     { label: "Da non registrare o futuro", dot: "bg-muted-foreground/30" },
   ];
   return (
-    <ul className="hidden space-y-1.5 border-t border-border-subtle pt-3 text-xs text-muted-foreground lg:block">
+    <ul className="surface hidden space-y-1.5 px-4 py-3 text-xs text-muted-foreground lg:block">
       {items.map((item) => (
         <li key={item.label} className="flex items-center gap-2">
           <span className={cn("size-1.5 rounded-full", item.dot)} aria-hidden />

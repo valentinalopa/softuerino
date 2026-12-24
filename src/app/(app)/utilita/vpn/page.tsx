@@ -75,7 +75,7 @@ async function VpnTab({ canManage }: { canManage: boolean }) {
 
   return (
     <div className="space-y-6">
-      <p className="text-sm text-muted-foreground">
+      <p className="surface px-4 py-3 text-sm text-muted-foreground">
         Per raggiungere i servizi aziendali da fuori ufficio: scarica la configurazione della VPN
         che ti serve e segui la guida per il tuo dispositivo. Accedi con utente e password del tuo
         account aziendale.

@@ -15,6 +15,7 @@ export type OwnRequestContext = {
   employmentType: EmploymentType;
   charges: LeaveCharges;
   recoveryCredits: OpenRecoveryCredit[];
+  people: { id: string; name: string }[];
 };
 
 // Le proprie richieste in attesa: si possono modificare o ritirare finché
@@ -35,6 +36,7 @@ export function OwnRequestActions({
         employmentType={context.employmentType}
         charges={context.charges}
         recoveryCredits={context.recoveryCredits}
+        people={context.people}
         editing={{ ...request, version: leaveVersion(request) }}
         trigger={
           <Button

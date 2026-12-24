@@ -1,6 +1,8 @@
 import "server-only";
 import {
   eventInviteEmail,
+  eventMentionEmail,
+  leaveMentionEmail,
   leaveDecisionEmail,
   smtpTestEmail,
   taskAssignedEmail,
@@ -15,7 +17,7 @@ import {
 // Email di esempio per l'anteprima e le prove di Sistema → Email: stessi
 // template delle notifiche vere, con dati inventati.
 
-export const SAMPLE_KINDS = ["smtp", "newleave", "leave", "account", "event", "task", "hours", "license"] as const;
+export const SAMPLE_KINDS = ["smtp", "newleave", "leave", "account", "event", "eventtag", "leavetag", "task", "hours", "license"] as const;
 export type SampleKind = (typeof SAMPLE_KINDS)[number];
 
 export const SAMPLE_LABELS: Record<SampleKind, string> = {
@@ -24,6 +26,8 @@ export const SAMPLE_LABELS: Record<SampleKind, string> = {
   account: "Richiesta di nuovo utente",
   leave: "Esito di una richiesta",
   event: "Invito a un evento",
+  eventtag: "Tag in un evento",
+  leavetag: "Tag nella nota di un'assenza",
   task: "Task assegnato",
   hours: "Promemoria ore (19:00)",
   license: "Licenza in scadenza",
@@ -77,6 +81,27 @@ export function buildSample(kind: SampleKind, recipient: Recipient, appUrl: stri
         endAt: inDays(7, 11),
         location: "Sala riunioni",
         description: "Punto sui progetti della settimana.\nPortate gli aggiornamenti dei vostri task.",
+      });
+    case "eventtag":
+      return eventMentionEmail(recipient, appUrl, {
+        id: "esempio",
+        author: "Giulia Cadeddu",
+        title: "Shooting prodotto (esempio)",
+        startAt: inDays(7, 10),
+        endAt: inDays(7, 13),
+        location: "Studio",
+        description: `@${recipient.name} porti tu le luci?`,
+      });
+    case "leavetag":
+      return leaveMentionEmail(recipient, appUrl, {
+        person: "Mario Rossi (esempio)",
+        type: "assenza",
+        status: "approved",
+        startDate: inDays(0),
+        endDate: inDays(1),
+        startTime: null,
+        endTime: null,
+        note: null,
       });
     case "task":
       return taskAssignedEmail(recipient, appUrl, {

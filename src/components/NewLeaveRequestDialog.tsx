@@ -20,10 +20,10 @@ import { countedLeaveDays, isWorkingDay } from "@/lib/leave-days";
 import { formatAmount, formatHoursAndDays, hoursAsDays, hoursBetween } from "@/lib/leave-format";
 import { SegmentedButtonTabs } from "@/components/SegmentedLinkTabs";
 import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { NativeSelectField } from "@/components/form/native-select-field";
 import { DateField } from "@/components/form/date-field";
+import { MentionTextarea } from "@/components/form/mention-textarea";
 import { TimeField } from "@/components/form/time-field";
 import {
   Sheet,
@@ -59,6 +59,7 @@ export function NewLeaveRequestDialog({
   targetUserId,
   recoveryCredits = [],
   charges = {},
+  people = [],
   editing,
   trigger,
 }: {
@@ -72,6 +73,8 @@ export function NewLeaveRequestDialog({
   // Saldi che i tipi di richiesta scalano (leave-accrual.ts), per dire quanto
   // scala la richiesta e avvisare se manda il saldo in negativo.
   charges?: LeaveCharges;
+  // Persone che si possono taggare nella nota.
+  people?: { id: string; name: string }[];
   // Modifica di una propria richiesta in attesa (al posto di una nuova).
   editing?: EditableLeaveRequest;
   // Pulsante che apre il pannello (default: "Nuova richiesta").
@@ -321,9 +324,16 @@ export function NewLeaveRequestDialog({
               <Label htmlFor="new-request-note">
                 {noteRequired ? "Nota (obbligatoria)" : "Nota"}
               </Label>
-              <Input
+              <MentionTextarea
                 id="new-request-note"
                 name="note"
+                rows={2}
+                people={people}
+                hint={
+                  isSensitiveLeave(type)
+                    ? "Scrivi @ per avvisare una persona: riceve un'email con le date dell'assenza. Motivo e nota li vedono solo gli admin."
+                    : "Scrivi @ per avvisare una persona: riceve un'email con date e nota."
+                }
                 defaultValue={editing?.note ?? undefined}
                 required={noteRequired}
                 placeholder={noteRequired ? "Es. trasferta Milano 12/10" : undefined}

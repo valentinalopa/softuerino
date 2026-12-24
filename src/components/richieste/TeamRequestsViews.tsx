@@ -163,7 +163,7 @@ async function MonthlySummaryView({ month }: { month?: string }) {
           Esporta CSV
         </a>
       </div>
-      <p className="text-sm text-muted-foreground">
+      <p className="surface px-4 py-3 text-sm text-muted-foreground">
         Solo richieste approvate e malattie registrate. Weekend e feste comandate esclusi.
       </p>
       <Card>
@@ -212,8 +212,8 @@ async function ClosuresView() {
   const closures = await prisma.companyClosure.findMany({ orderBy: { startDate: "desc" } });
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <p className="text-sm text-muted-foreground">
+      <div className="surface flex flex-wrap items-center justify-between gap-4 px-4 py-3">
+        <p className="min-w-0 flex-1 basis-64 text-sm text-muted-foreground">
           Valgono per tutto il team: scalano le ferie dei dipendenti e le assenze delle partite
           IVA. Sabati, domeniche e feste comandate non si scalano.
         </p>

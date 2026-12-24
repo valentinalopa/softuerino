@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { NewEventDialog } from "./NewEventDialog";
 import { MonthView } from "./MonthView";
@@ -19,6 +20,7 @@ import {
   formatFullDateNoYear,
   formatMonthYear,
   formatWeekRange,
+  isSameDay,
   startOfDay,
   startOfWeek,
 } from "@/lib/calendar-utils";
@@ -130,6 +132,8 @@ export function CalendarView({
               setView("month");
             }}
           />
+          {/* Nella vista giorno si deve capire subito se si sta guardando oggi. */}
+          {view === "day" && isSameDay(current, new Date()) && <Badge variant="accent">Oggi</Badge>}
           <div className="flex items-center">
             <Button
               type="button"
@@ -150,9 +154,11 @@ export function CalendarView({
               <ChevronRight className="size-4" />
             </Button>
           </div>
-          <Button type="button" variant="outline" size="sm" onClick={goToday}>
-            Oggi
-          </Button>
+          {!(view === "day" && isSameDay(current, new Date())) && (
+            <Button type="button" variant="outline" size="sm" onClick={goToday}>
+              Oggi
+            </Button>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -202,7 +208,7 @@ export function CalendarView({
         </div>
         {selected && isWide && (
           <EventDetails
-            event={selected}
+            event={selected} users={users}
             onClose={() => setSelected(null)}
             onEdit={() => setEditingId(selected.id)}
             canManage={canManage(selected)}
@@ -216,7 +222,7 @@ export function CalendarView({
           <DialogTitle className="sr-only">{selected?.title ?? "Evento"}</DialogTitle>
           {selected && (
             <EventDetails
-              event={selected}
+              event={selected} users={users}
               onClose={() => setSelected(null)}
               onEdit={() => setEditingId(selected.id)}
               canManage={canManage(selected)}

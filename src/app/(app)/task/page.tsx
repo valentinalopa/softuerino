@@ -107,7 +107,7 @@ export default async function TaskPage({
         }
         notice={
           view === "archivio" && (
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="surface flex flex-wrap items-center justify-between gap-3 px-4 py-3">
               <p className="text-sm text-muted-foreground">
                 Task completati da più di 30 giorni. Vengono eliminati un anno dopo il completamento.
               </p>

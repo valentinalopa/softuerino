@@ -82,11 +82,11 @@ export function MemberBalances({
         {showPayslip && hours && (
           <section aria-labelledby="busta-paga" className="space-y-3">
             <SectionTitle id="busta-paga">Come nella busta paga</SectionTitle>
-            <p className="text-sm text-muted-foreground">
-              Ore (e giorni), partendo dall&apos;ultima busta inserita. Un giorno vale{" "}
-              {formatAmount(hours.dailyHours)} ore.
-            </p>
             <div className="surface px-5 py-2">
+              <p className="py-2 text-sm text-muted-foreground">
+                Ore (e giorni), partendo dall&apos;ultima busta inserita. Un giorno vale{" "}
+                {formatAmount(hours.dailyHours)} ore.
+              </p>
               <PayslipComparison
                 startMonth={hours.startMonth!}
                 ferie={hours.ferie!}
@@ -104,22 +104,24 @@ export function MemberBalances({
 
           <section aria-labelledby="fuori-monte" className="space-y-3">
             <SectionTitle id="fuori-monte">Fuori monte nel {year}</SectionTitle>
-            <p className="text-sm text-muted-foreground">Non scalano i saldi.</p>
-            <dl className="divide-y divide-border-subtle text-sm">
-              {outsideAllowance.map((item) => (
-                <div key={item.label} className="flex items-center justify-between py-2">
-                  <dt className="text-muted-foreground">{item.label}</dt>
-                  <dd
-                    className={cn(
-                      "font-medium tabular-nums",
-                      item.value > 0 ? "text-foreground" : "text-muted-foreground"
-                    )}
-                  >
-                    {formatAmount(item.value)} {item.unit}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+            <div className="surface px-5 py-2">
+              <p className="py-2 text-sm text-muted-foreground">Non scalano i saldi.</p>
+              <dl className="divide-y divide-border-subtle text-sm">
+                {outsideAllowance.map((item) => (
+                  <div key={item.label} className="flex items-center justify-between py-2">
+                    <dt className="text-muted-foreground">{item.label}</dt>
+                    <dd
+                      className={cn(
+                        "font-medium tabular-nums",
+                        item.value > 0 ? "text-foreground" : "text-muted-foreground"
+                      )}
+                    >
+                      {formatAmount(item.value)} {item.unit}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
           </section>
         </div>
       </div>

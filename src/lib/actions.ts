@@ -27,7 +27,7 @@ import { ConflictError, NotFoundError, ValidationError } from "@/lib/services/er
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { randomBytes } from "crypto";
 import { isOidcConfigured, isSsoManaged } from "@/lib/auth/oidc";
-import { notifyEventInvite } from "@/lib/email/notifications";
+import { afterEventWrite } from "@/lib/services/event-effects";
 import {
   ROLES,
   assignableRoles,
@@ -746,9 +746,7 @@ export async function createEvent(formData: FormData): Promise<ActionResult> {
     return eventServiceError(err);
   }
 
-  revalidatePath("/");
-  revalidatePath("/calendario");
-  after(() => notifyEventInvite(created.event.id, created.newParticipantIds, user.id));
+  afterEventWrite(created.event, created.newParticipantIds, user.id);
 }
 
 // Modifica dal dettaglio dell'evento: tutti i campi, partecipanti compresi.
@@ -763,11 +761,8 @@ export async function updateEvent(eventId: string, formData: FormData): Promise<
     return eventServiceError(err);
   }
 
-  revalidatePath("/");
-  revalidatePath("/calendario");
-  // Invita solo chi è stato aggiunto adesso.
-  const added = updated.newParticipantIds;
-  if (added.length > 0) after(() => notifyEventInvite(eventId, added, user.id));
+  // Avvisa solo chi è stato aggiunto o taggato adesso.
+  afterEventWrite(updated.event, updated.newParticipantIds, user.id, updated.previousDescription);
 }
 
 export async function deleteEvent(eventId: string): Promise<ActionResult> {

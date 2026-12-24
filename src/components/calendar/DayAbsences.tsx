@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { startOfDay } from "@/lib/calendar-utils";
+import { isSameDay, startOfDay } from "@/lib/calendar-utils";
 import { LEAVE_TYPE_LABELS } from "@/lib/constants";
 import { formatHourlySlot } from "@/lib/leave-format";
 import {
@@ -38,7 +38,9 @@ export function DayAbsences({
 
   return (
     <div className="surface flex flex-wrap items-center gap-2 px-4 py-3 text-sm">
-      <span className="font-medium text-foreground">Assenti</span>
+      <span className="font-medium text-foreground">
+        {isSameDay(day, new Date()) ? "Assenti oggi" : "Assenti"}
+      </span>
       {todays.length === 0 && (
         <span className="text-muted-foreground">Nessuno, c&apos;è tutto il team.</span>
       )}
