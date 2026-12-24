@@ -43,7 +43,7 @@ const PURPOSES: [string, string][] = [
     "Esecuzione del contratto (6.1.b) e legittimo interesse organizzativo (6.1.f); obblighi contabili (6.1.c)",
   ],
   [
-    "Comunicazioni di servizio via email (esiti delle richieste, inviti, task, promemoria delle ore non registrate)",
+    "Comunicazioni di servizio via email (esiti delle richieste, inviti, tag in eventi e note, task, promemoria delle ore non registrate)",
     "Esecuzione del contratto (6.1.b) e legittimo interesse organizzativo (6.1.f)",
   ],
   [

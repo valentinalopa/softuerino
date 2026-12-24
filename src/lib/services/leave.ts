@@ -15,6 +15,7 @@ import { countedLeaveDays, isWorkingDay, slotsClash } from "@/lib/leave-days";
 import {
   LEAVE_SNAPSHOT_SELECT,
   notifyLeaveDecision,
+  notifyLeaveMentions,
   notifyLeaveWithdrawn,
   notifyNewLeaveRequest,
 } from "@/lib/email/notifications";
@@ -87,8 +88,10 @@ export type LeaveRequestView = {
 type Deps = {
   notifyNewLeaveRequest: (requestId: string, userId: string, change?: "modificata") => Promise<unknown>;
   notifyLeaveWithdrawn: typeof notifyLeaveWithdrawn;
+  // Avviso a chi è taggato nella nota (@Nome Cognome).
+  notifyLeaveMentions?: typeof notifyLeaveMentions;
 };
-const realDeps: Deps = { notifyNewLeaveRequest, notifyLeaveWithdrawn };
+const realDeps: Deps = { notifyNewLeaveRequest, notifyLeaveWithdrawn, notifyLeaveMentions };
 
 const READ_ONLY_MESSAGE =
   "Stai vedendo l'app come un altro membro: in questa modalità non puoi modificare nulla";
@@ -384,6 +387,7 @@ export async function createLeaveRequest(
   // approvare): solo per le richieste fatte dalla persona stessa.
   const notify = async () => {
     if (!onBehalfOfOther) await deps.notifyNewLeaveRequest(created.id, actor.id);
+    await deps.notifyLeaveMentions?.(created.id, actor.id, { watchersNotified: !onBehalfOfOther });
   };
   return { request: toView(created), userId: targetUserId, notify };
 }
@@ -422,6 +426,7 @@ export async function updateOwnLeaveRequest(
   return {
     notify: async () => {
       await deps.notifyNewLeaveRequest(requestId, actor.id, "modificata");
+      await deps.notifyLeaveMentions?.(requestId, actor.id, { previousNote: request.note, watchersNotified: true });
     },
   };
 }

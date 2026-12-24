@@ -52,7 +52,7 @@ export default async function ReportPage() {
         aside={
           <section aria-labelledby="esportazioni" className="space-y-3">
             <SectionTitle id="esportazioni">Esportazioni</SectionTitle>
-            <ul className="divide-y divide-border-subtle text-sm">
+            <ul className="surface divide-y divide-border-subtle px-5 py-1 text-sm">
               <li>
                 <a href="/api/ore-clienti" className="group flex items-center gap-3 py-3">
                   <Download className="size-4 shrink-0 text-muted-foreground" aria-hidden />

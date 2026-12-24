@@ -265,23 +265,74 @@ export function accountRequestOutcomeEmail(
   });
 }
 
-export function eventInviteEmail(
-  recipient: Recipient,
-  appUrl: string,
-  data: { title: string; startAt: Date; endAt: Date; location: string | null; description: string | null }
-): Mail {
+type EventData = { title: string; startAt: Date; endAt: Date; location: string | null; description: string | null };
+
+function eventDetails(data: EventData): Array<[string, string]> {
   const sameDay = data.startAt.toDateString() === data.endAt.toDateString();
   const when = sameDay
     ? `${formatFullDate(data.startAt)}, ${formatTime(data.startAt)}–${formatTime(data.endAt)}`
     : `dal ${formatFullDate(data.startAt)} ${formatTime(data.startAt)} al ${formatFullDate(data.endAt)} ${formatTime(data.endAt)}`;
   const details: Array<[string, string]> = [["Quando", when]];
   if (data.location) details.push(["Dove", data.location]);
+  return details;
+}
+
+export function eventInviteEmail(recipient: Recipient, appUrl: string, data: EventData): Mail {
   return render(recipient, appUrl, {
     subject: `Invito: ${data.title}`,
     intro: ["sei tra i partecipanti di ", { strong: data.title }, "."],
-    details,
+    details: eventDetails(data),
     note: data.description ?? undefined,
     link: { path: "/calendario", label: "Apri il calendario" },
+  });
+}
+
+// Tag nella descrizione di un evento.
+export function eventMentionEmail(
+  recipient: Recipient,
+  appUrl: string,
+  data: EventData & { id: string; author: string }
+): Mail {
+  return render(recipient, appUrl, {
+    subject: `${data.author} ti ha taggato: ${data.title}`,
+    intro: [{ strong: data.author }, " ti ha taggato nella descrizione di ", { strong: data.title }, "."],
+    details: eventDetails(data),
+    note: data.description ?? undefined,
+    link: { path: `/calendario?evento=${data.id}`, label: "Apri l'evento" },
+  });
+}
+
+// Tag nella nota di un'assenza. Tipo e nota arrivano già filtrati per chi legge.
+export function leaveMentionEmail(
+  recipient: Recipient,
+  appUrl: string,
+  data: {
+    person: string;
+    type: string;
+    status: string;
+    startDate: Date;
+    endDate: Date;
+    startTime: string | null;
+    endTime: string | null;
+    note: string | null;
+  }
+): Mail {
+  const period =
+    data.startDate.getTime() === data.endDate.getTime()
+      ? formatDate(data.startDate)
+      : `dal ${formatDate(data.startDate)} al ${formatDate(data.endDate)}`;
+  const details: Array<[string, string]> = [
+    ["Tipo", LEAVE_TYPE_LABELS[data.type as LeaveType] ?? data.type],
+    ["Periodo", period],
+  ];
+  if (data.startTime && data.endTime) details.push(["Orario", `${data.startTime}–${data.endTime}`]);
+  if (data.status === "pending") details.push(["Stato", "In attesa di approvazione"]);
+  return render(recipient, appUrl, {
+    subject: `Assenza di ${data.person}: sei tra le persone da avvisare`,
+    intro: ["sei tra le persone da avvisare per un'assenza di ", { strong: data.person }, "."],
+    details,
+    note: data.note ?? undefined,
+    link: { path: "/calendario?vista=team", label: "Apri le presenze del team" },
   });
 }
 

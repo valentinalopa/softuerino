@@ -5,7 +5,7 @@ import { format } from "date-fns";
 import { EVENT_TYPES, EVENT_TYPE_LABELS } from "@/lib/constants";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { MentionTextarea } from "@/components/form/mention-textarea";
 import { NativeSelectField } from "@/components/form/native-select-field";
 import { CheckboxGroupField } from "@/components/form/checkbox-group-field";
 import { DateTimeField } from "@/components/form/datetime-field";
@@ -122,11 +122,13 @@ export function EventFields({
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor={`${idPrefix}-description`}>Descrizione</Label>
-        <Textarea
+        <MentionTextarea
           id={`${idPrefix}-description`}
           name="description"
-          rows={2}
+          rows={3}
+          people={users}
           defaultValue={values?.description ?? undefined}
+          hint="Scrivi @ per taggare una persona: riceve un'email con i dettagli dell'evento."
         />
       </div>
     </>

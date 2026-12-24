@@ -9,7 +9,7 @@ export async function OrgChart() {
   const tree = await loadOrgTree();
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+      <div className="surface flex flex-wrap items-center gap-2 px-4 py-3 text-xs text-muted-foreground">
         <span>Gestito in Keycloak dall&apos;IT, aggiornato a ogni accesso. Legenda:</span>
         <UserLevelBadges role="super_admin" departments={[]} />
         <UserLevelBadges role="admin" departments={[]} />

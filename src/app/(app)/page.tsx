@@ -145,7 +145,7 @@ export default async function Home() {
 
   // Gerarchia della pagina: prima ciò che chiede un'azione (approvazioni, ore
   // da registrare), poi i saldi in un'unica striscia, infine le liste
-  // informative senza riquadro, con gli stati vuoti ridotti a una riga.
+  // informative, ognuna nel suo riquadro (anche quando è vuota).
   return (
     <div className="space-y-6">
       <header>
@@ -233,16 +233,16 @@ export default async function Home() {
         </BalanceStrip>
       </section>
 
-      <div className="grid grid-cols-1 gap-x-10 gap-y-8 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-x-6 gap-y-8 md:grid-cols-2 xl:grid-cols-3">
         <section aria-labelledby="assenti-oggi" className="space-y-3">
           <SectionTitle id="assenti-oggi" action={{ href: "/calendario?vista=team", label: "Presenze del team" }}>
             Assenti oggi
           </SectionTitle>
           {closureToday || absentPeople.length > 0 ? (
-            <ul className="divide-y divide-border-subtle text-sm">
-              {closureToday && <li className="py-2.5 font-medium first:pt-0">Chiusura aziendale</li>}
+            <ul className="surface divide-y divide-border-subtle px-4 text-sm">
+              {closureToday && <li className="py-3 font-medium">Chiusura aziendale</li>}
               {absentPeople.map((leave) => (
-                <li key={leave.id} className="flex items-center justify-between gap-3 py-2.5 first:pt-0">
+                <li key={leave.id} className="flex items-center justify-between gap-3 py-3">
                   <span className="truncate font-medium text-foreground">{leave.user.name}</span>
                   <span className="shrink-0 text-muted-foreground">
                     {LEAVE_TYPE_LABELS[leave.type as keyof typeof LEAVE_TYPE_LABELS] ?? leave.type}
@@ -261,9 +261,9 @@ export default async function Home() {
             Le tue richieste in attesa
           </SectionTitle>
           {pendingRequests.length > 0 ? (
-            <ul className="divide-y divide-border-subtle text-sm">
+            <ul className="surface divide-y divide-border-subtle px-4 text-sm">
               {pendingRequests.map((request) => (
-                <li key={request.id} className="py-2.5 first:pt-0">
+                <li key={request.id} className="py-3">
                   <Link href="/richieste" className="flex items-center justify-between gap-3 hover:underline">
                     <span className="font-medium text-foreground">
                       {LEAVE_TYPE_LABELS[request.type as keyof typeof LEAVE_TYPE_LABELS] ?? request.type}
@@ -283,9 +283,9 @@ export default async function Home() {
             Prossimi impegni
           </SectionTitle>
           {upcomingEvents.length > 0 ? (
-            <ul className="divide-y divide-border-subtle text-sm">
+            <ul className="surface divide-y divide-border-subtle px-4 text-sm">
               {upcomingEvents.map((event) => (
-                <li key={event.id} className="py-2.5 first:pt-0">
+                <li key={event.id} className="py-3">
                   <Link href={`/calendario?evento=${event.id}`} className="group flex items-center justify-between gap-3">
                     <div className="min-w-0">
                       <p className="truncate font-medium text-foreground group-hover:underline">{event.title}</p>

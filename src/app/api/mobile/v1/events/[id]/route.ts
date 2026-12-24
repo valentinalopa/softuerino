@@ -13,8 +13,8 @@ export const GET = withMobileAuth<unknown, P>(async ({ user }, _req, route) => {
 export const PATCH = withMobileAuth<unknown, P>(async ({ user, impersonating }, req, route) => {
   const { id } = await route.params;
   const body = await readJsonObject(req);
-  const { event, newParticipantIds } = await updateEvent({ id: user.id, role: user.role, impersonating }, id, body);
-  afterEventWrite(event.id, newParticipantIds, user.id);
+  const { event, newParticipantIds, previousDescription } = await updateEvent({ id: user.id, role: user.role, impersonating }, id, body);
+  afterEventWrite(event, newParticipantIds, user.id, previousDescription);
   return event;
 });
 

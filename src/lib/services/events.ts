@@ -154,7 +154,10 @@ export async function updateEvent(writer: Writer, eventId: string, input: EventI
   await assertCanManage(eventId, writer);
   const { data, participantIds } = parseEventInput(input);
   await assertParticipants(participantIds, data.startAt, data.endAt, writer);
-  const previous = await prisma.eventParticipant.findMany({ where: { eventId }, select: { userId: true } });
+  const [previous, before] = await Promise.all([
+    prisma.eventParticipant.findMany({ where: { eventId }, select: { userId: true } }),
+    prisma.calendarEvent.findUnique({ where: { id: eventId }, select: { description: true } }),
+  ]);
   await prisma.calendarEvent.update({
     where: { id: eventId },
     data: {
@@ -166,6 +169,8 @@ export async function updateEvent(writer: Writer, eventId: string, input: EventI
   return {
     event: await loadDto(eventId, writer),
     newParticipantIds: participantIds.filter((id) => !previousIds.has(id)),
+    // Per avvisare solo chi è stato taggato adesso, non chi lo era già.
+    previousDescription: before?.description ?? null,
   };
 }
 

@@ -15,18 +15,22 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { formatFullDate, formatTime, isSameDay } from "@/lib/calendar-utils";
+import { MentionText } from "@/components/MentionText";
 import { eventTypeStyle, type CalendarEventData } from "./types";
 
 // Dettaglio di un evento: riquadro accanto al calendario su schermi larghi,
 // popup a tutta larghezza su mobile (inDialog).
 export function EventDetails({
   event,
+  users,
   onClose,
   onEdit,
   canManage,
   inDialog = false,
 }: {
   event: CalendarEventData;
+  // Per evidenziare le persone taggate nella descrizione.
+  users: { id: string; name: string }[];
   onClose: () => void;
   onEdit: () => void;
   // Modifica ed eliminazione: admin, chi ha creato l'evento, o un partecipante.
@@ -71,7 +75,11 @@ export function EventDetails({
           )}
         </p>
         {event.location && <p className="text-sm break-words text-muted-foreground">{event.location}</p>}
-        {event.description && <p className="text-sm break-words whitespace-pre-line">{event.description}</p>}
+        {event.description && (
+          <p className="text-sm break-words whitespace-pre-line">
+            <MentionText text={event.description} people={users} />
+          </p>
+        )}
         <div className="flex flex-wrap gap-2">
           <a href={`/api/calendario/${event.id}/ics`} className={buttonVariants({ variant: "outline", size: "sm" })}>
             <CalendarPlus className="size-4" />

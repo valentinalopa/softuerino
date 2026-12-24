@@ -3,7 +3,11 @@ import { prisma } from "@/lib/prisma";
 import { getEmailSettings, sendMail } from "@/lib/email/mailer";
 import { isAdminRole, isSensitiveLeave } from "@/lib/constants";
 import { approversOf } from "@/lib/permissions";
+import { maskLeaveForViewer } from "@/lib/leave-privacy";
+import { newMentionIds } from "@/lib/mentions";
 import {
+  eventMentionEmail,
+  leaveMentionEmail,
   eventInviteEmail,
   leaveDecisionEmail,
   newLeaveRequestEmail,
@@ -196,6 +200,67 @@ export async function notifyEventInvite(eventId: string, participantIds: string[
   if (!event) return;
   await deliver(await activeRecipients(participantIds, actorId), (recipient, appUrl) =>
     eventInviteEmail(recipient, appUrl, event)
+  );
+}
+
+// Tag nella descrizione di un evento (@Nome Cognome): solo a chi è stato
+// taggato adesso. Chi riceve già l'invito per la stessa modifica no: la
+// descrizione è già lì dentro.
+export async function notifyEventMentions(
+  eventId: string,
+  actorId: string,
+  { previousDescription, alreadyInvited }: { previousDescription: string | null; alreadyInvited: string[] }
+) {
+  const event = await prisma.calendarEvent.findUnique({
+    where: { id: eventId },
+    select: { id: true, title: true, startAt: true, endAt: true, location: true, description: true },
+  });
+  if (!event?.description?.includes("@")) return;
+  const people = await prisma.user.findMany({ where: { active: true }, select: { id: true, name: true } });
+  const tagged = newMentionIds(event.description, previousDescription, people).filter(
+    (id) => !alreadyInvited.includes(id)
+  );
+  const author = people.find((p) => p.id === actorId)?.name ?? "Qualcuno";
+  await deliver(await activeRecipients(tagged, actorId), (recipient, appUrl) =>
+    eventMentionEmail(recipient, appUrl, { ...event, author })
+  );
+}
+
+// Tag nella nota di un'assenza: chi è taggato sa chi manca e quando. Malattia
+// e 104 restano riservati: a chi non è admin arrivano come "assenza" e senza il
+// testo della nota, che potrebbe dirne il motivo. watchersNotified: chi segue le
+// richieste ha appena ricevuto la nota con un'altra email, non gliene serve una
+// seconda.
+export async function notifyLeaveMentions(
+  requestId: string,
+  actorId: string,
+  { previousNote = null, watchersNotified }: { previousNote?: string | null; watchersNotified: boolean }
+) {
+  const request = await prisma.leaveRequest.findUnique({ where: { id: requestId }, select: LEAVE_SNAPSHOT_SELECT });
+  if (!request?.note?.includes("@")) return;
+  const people = await prisma.user.findMany({
+    where: { active: true },
+    select: { id: true, name: true, email: true, role: true },
+  });
+  const tagged = new Set(newMentionIds(request.note, previousNote, people));
+  const watchers = watchersNotified
+    ? new Set((await leaveWatchers(request.userId, request.type, actorId)).map((w) => w.email))
+    : new Set<string>();
+  const recipients = people.filter(
+    (p) => tagged.has(p.id) && p.id !== actorId && p.id !== request.userId && !watchers.has(p.email)
+  );
+  await Promise.all(
+    recipients.map((person) => {
+      const visible = maskLeaveForViewer(request, person);
+      const masked = visible.type !== request.type;
+      return deliver([person], (recipient, appUrl) =>
+        leaveMentionEmail(recipient, appUrl, {
+          ...visible,
+          note: masked ? null : request.note,
+          person: request.user.name,
+        })
+      );
+    })
   );
 }
 

@@ -204,30 +204,32 @@ async function ProfiloTab({
     <div className="max-w-3xl space-y-6">
       <section aria-labelledby="reparti" className="space-y-3">
         <SectionTitle id="reparti">Reparti</SectionTitle>
-        {departments.length > 0 ? (
-          <div className="flex flex-wrap gap-2">
-            {departments.map((d) =>
-              d.isManager ? (
-                <ResponsabileBadge key={d.department.name} department={d.department.name} />
-              ) : (
-                <Badge key={d.department.name} variant="neutral">
-                  {d.department.name}
-                </Badge>
-              )
-            )}
-          </div>
-        ) : (
-          <EmptyLine>Nessun reparto.</EmptyLine>
-        )}
-        {member.reportsTo && (
-          <p className="text-sm">
-            <span className="text-muted-foreground">Fa capo a</span>{" "}
-            <span className="font-medium text-foreground">{member.reportsTo.split(",").join(", ")}</span>
+        <div className="surface space-y-3 p-5">
+          {departments.length > 0 ? (
+            <div className="flex flex-wrap gap-2">
+              {departments.map((d) =>
+                d.isManager ? (
+                  <ResponsabileBadge key={d.department.name} department={d.department.name} />
+                ) : (
+                  <Badge key={d.department.name} variant="neutral">
+                    {d.department.name}
+                  </Badge>
+                )
+              )}
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">Nessun reparto.</p>
+          )}
+          {member.reportsTo && (
+            <p className="text-sm">
+              <span className="text-muted-foreground">Fa capo a</span>{" "}
+              <span className="font-medium text-foreground">{member.reportsTo.split(",").join(", ")}</span>
+            </p>
+          )}
+          <p className="text-xs text-muted-foreground">
+            Organigramma gestito in Keycloak dall&apos;IT, aggiornato a ogni accesso.
           </p>
-        )}
-        <p className="text-xs text-muted-foreground">
-          Organigramma gestito in Keycloak dall&apos;IT, aggiornato a ogni accesso.
-        </p>
+        </div>
       </section>
 
       <section aria-labelledby="info-personali" className="space-y-3">
@@ -252,7 +254,7 @@ async function ProfiloTab({
       {!isSelf && roles.includes(member.role as Role) && (
         <section
           aria-labelledby="elimina-account"
-          className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-danger/30 p-5"
+          className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-danger/30 bg-card p-5"
         >
           <div className="min-w-0 max-w-prose space-y-1">
             <h2 id="elimina-account" className="text-base leading-6">
@@ -318,7 +320,7 @@ async function RichiesteTab({
   employmentType: EmploymentType;
   canDelete: boolean;
 }) {
-  const [leaveRequests, recoveryCredits, balance] = await Promise.all([
+  const [leaveRequests, recoveryCredits, balance, people] = await Promise.all([
     prisma.leaveRequest.findMany({
       where: { userId: memberId },
       include: { recoveryCredit: { select: { reason: true, amount: true, unit: true } } },
@@ -326,6 +328,12 @@ async function RichiesteTab({
     }),
     getOpenRecoveryCredits(memberId),
     getLeaveBalance(memberId, employmentType),
+    // Chi si può taggare nella nota: tutti tranne la persona assente.
+    prisma.user.findMany({
+      where: { active: true, id: { not: memberId } },
+      orderBy: { name: "asc" },
+      select: { id: true, name: true },
+    }),
   ]);
 
   return (
@@ -337,6 +345,7 @@ async function RichiesteTab({
           targetUserId={memberId}
           charges={balance.charges}
           recoveryCredits={recoveryCredits}
+          people={people}
         />
       </div>
       <Card>
